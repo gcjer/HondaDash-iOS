@@ -414,6 +414,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private let heading = UILabel()
     private let explanation = UILabel()
     private let statusLabel = HomeStatusLabel()
+    private let cardStatusLabel = UILabel()
+    private var pendingScrollToVideo = false
     private let startupHint = UILabel()
     private var startupHintTask: DispatchWorkItem?
     private var startupHintGeneration = UUID()
@@ -744,7 +746,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
         inlineVideoContainer.isHidden = true
         inlineVideoContainer.clipsToBounds = true
-        inlineVideoContainer.layer.cornerRadius = 20
+        inlineVideoContainer.layer.cornerRadius = 28
         inlineVideoContainer.layer.cornerCurve = .continuous
         videoSurface.translatesAutoresizingMaskIntoConstraints = false
         restoreInlineVideoSurface()
@@ -803,6 +805,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                     self.log(CWL("视频已送入本机显示层"))
                     if UIDevice.current.userInterfaceIdiom == .pad { self.showFullscreen() }
                     self.updatePictureInPicturePolicy()
+                    if self.selectedTabIndex == 0 {
+                        DispatchQueue.main.async { [weak self] in self?.scrollToVideoPreview(animated: true) }
+                    } else {
+                        self.pendingScrollToVideo = true
+                    }
                 }
                 self.pictureInPicture.sourceMayBeReady()
             } catch {
@@ -1081,6 +1088,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func configureDashboardScroll(_ scroll: UIScrollView, stack: UIStackView, bottomInset: CGFloat) {
         _ = bottomInset
         scroll.translatesAutoresizingMaskIntoConstraints = false
+        scroll.contentInsetAdjustmentBehavior = .never
         scroll.showsVerticalScrollIndicator = false
         scroll.showsHorizontalScrollIndicator = false
         scroll.alwaysBounceVertical = true
@@ -1248,8 +1256,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             modelRow.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 10),
             statusBlock.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
             statusBlock.trailingAnchor.constraint(lessThanOrEqualTo: vehicleArtView.leadingAnchor, constant: -6),
-            statusBlock.topAnchor.constraint(equalTo: modelRow.bottomAnchor, constant: 8),
-            statusBlock.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -10),
+            statusBlock.centerYAnchor.constraint(equalTo: vehicleArtView.centerYAnchor),
+            statusBlock.topAnchor.constraint(greaterThanOrEqualTo: modelRow.bottomAnchor, constant: 8),
+            statusBlock.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -12),
             vehicleArtView.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -4),
             vehicleArtView.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -4),
             vehicleArtView.topAnchor.constraint(greaterThanOrEqualTo: modelRow.bottomAnchor, constant: 2),
@@ -1268,13 +1277,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         quickSubtitleLabel.textColor = HomePalette.secondaryText
         quickSubtitleLabel.numberOfLines = 0
 
-        statusDot.translatesAutoresizingMaskIntoConstraints = false
-        statusDot.layer.cornerRadius = 4
-        statusDot.backgroundColor = HomePalette.statusGreen
-        NSLayoutConstraint.activate([
-            statusDot.widthAnchor.constraint(equalToConstant: 8),
-            statusDot.heightAnchor.constraint(equalToConstant: 8)
-        ])
         receiverPicker.isHidden = true
         var pickerConfig = UIButton.Configuration.tinted()
         pickerConfig.title = CWL("选择 iPad 接收端")
@@ -1316,13 +1318,16 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             statusDot.widthAnchor.constraint(equalToConstant: 7),
             statusDot.heightAnchor.constraint(equalToConstant: 7)
         ])
-        statusLabel.font = .systemFont(ofSize: 13, weight: .semibold)
-        statusLabel.textColor = HomePalette.primaryText
-        statusLabel.numberOfLines = 1
-        statusLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.adjustsFontSizeToFitWidth = false
-        statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let topRow = UIStackView(arrangedSubviews: [statusDot, statusLabel])
+        cardStatusLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        cardStatusLabel.textColor = HomePalette.primaryText
+        cardStatusLabel.numberOfLines = 1
+        cardStatusLabel.lineBreakMode = .byTruncatingTail
+        cardStatusLabel.adjustsFontSizeToFitWidth = false
+        cardStatusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        wifiStatusValueLabel.lineBreakMode = .byTruncatingMiddle
+        instrumentStatusValueLabel.lineBreakMode = .byTruncatingTail
+        playbackStatusValueLabel.lineBreakMode = .byTruncatingTail
+        let topRow = UIStackView(arrangedSubviews: [statusDot, cardStatusLabel])
         topRow.axis = .horizontal
         topRow.alignment = .center
         topRow.spacing = 6
@@ -1352,7 +1357,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         valueLabel.textColor = HomePalette.primaryText
         valueLabel.textAlignment = .right
         valueLabel.numberOfLines = 1
-        valueLabel.lineBreakMode = .byTruncatingTail
         valueLabel.adjustsFontSizeToFitWidth = false
         valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let row = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
@@ -1586,6 +1590,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         switch index {
         case 0:
             refreshHomeUI()
+            if pendingScrollToVideo, displayedVideo, !inlineVideoContainer.isHidden {
+                pendingScrollToVideo = false
+                DispatchQueue.main.async { [weak self] in self?.scrollToVideoPreview(animated: false) }
+            }
         case 1:
             refreshWiFiTab()
         case 2:
@@ -1626,6 +1634,16 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         present(navigation, animated: true)
     }
 
+    private func scrollToVideoPreview(animated: Bool) {
+        guard selectedTabIndex == 0, !inlineVideoContainer.isHidden else { return }
+        view.layoutIfNeeded()
+        homeScroll.layoutIfNeeded()
+        let top = inlineVideoContainer.convert(CGPoint.zero, to: homeScroll).y + homeScroll.contentOffset.y
+        let maxOffset = max(0, homeScroll.contentSize.height - homeScroll.bounds.height + homeScroll.contentInset.bottom)
+        let target = min(max(0, top - 12), maxOffset)
+        homeScroll.setContentOffset(CGPoint(x: 0, y: target), animated: animated)
+    }
+
     private func refreshDashboardAppearance() {
         refreshHomeUI()
         refreshWiFiTab()
@@ -1639,7 +1657,35 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         refreshDisplaySummary()
     }
 
+    private func cardStatusText(for text: String?) -> String {
+        let value = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = value.lowercased()
+        if value.isEmpty { return CWL("准备就绪") }
+        if value == CWL("需要导入 MFi 身份") || value == CWL("尚未导入有效的 MFi 身份")
+            || (lower.contains("mfi") && (value.contains("导入") || lower.contains("import"))) {
+            return CWL("未就绪")
+        }
+        if value == CWL("已停止") { return CWL("已停止") }
+        if value == CWL("准备就绪") || value == CWL("可以开始连接") { return CWL("准备就绪") }
+        if value.contains("正在显示") || lower.contains("displaying") { return CWL("运行中") }
+        if value.contains("失败") || value.contains("异常") || value.contains("不可用")
+            || value.contains("未获得") || value.contains("无法") || value.contains("请先")
+            || value.contains("请输入") || value.contains("请选择")
+            || lower.contains("failed") || lower.contains("error") || lower.contains("unavailable")
+            || lower.contains("unable") {
+            return CWL("异常")
+        }
+        if running { return displayedVideo ? CWL("运行中") : CWL("连接中") }
+        if waitingForNetwork { return CWL("连接中") }
+        if value.contains("正在") || lower.contains("starting") || lower.contains("connecting")
+            || lower.contains("waiting") || lower.contains("probing") {
+            return CWL("连接中")
+        }
+        return CWL("准备就绪")
+    }
+
     private func refreshConnectionStatusCard() {
+        cardStatusLabel.text = cardStatusText(for: statusLabel.text)
         statusDot.backgroundColor = statusColor(for: statusLabel.text).resolvedColor(with: traitCollection)
         if let preset = WiFiPresetStore.selected() {
             wifiStatusValueLabel.text = preset.ssid
@@ -1767,14 +1813,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     }
 
     private func statusColor(for text: String?) -> UIColor {
-        let value = text ?? ""
-        if value.contains("失败") || value.contains("异常") || value.contains("不可用")
-            || value.contains("需要导入") || value.contains("尚未导入") || value.contains("未获得") {
-            return HomePalette.statusOrange
-        }
-        if running || waitingForNetwork || value.contains("正在") {
-            return HomePalette.accentStrong
-        }
+        let short = cardStatusText(for: text)
+        if short == CWL("异常") || short == CWL("未就绪") { return HomePalette.statusOrange }
+        if running || waitingForNetwork || short == CWL("连接中") { return HomePalette.accentStrong }
         return HomePalette.statusGreen
     }
 
