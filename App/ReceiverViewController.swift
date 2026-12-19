@@ -206,6 +206,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private static let customVehicleIconKey = "customVehicleButtonPNG"
     private var customVehicleIcon: Data? { UserDefaults.standard.data(forKey: Self.customVehicleIconKey) }
     private var importingVehicleIcon = false
+    private var importingVehicleHeroImage = false
+    private var catalogImageDownloadingPath: String?
     /// 0 = off, 1 = when leaving the app, 2 = as soon as CarPlay shows.
     private let pictureInPictureTiming = ChoiceMenu(items: [CWL("关闭"), CWL("离开 App 时"), CWL("出画面后立即")])
     private var didRequestImmediatePiP = false
@@ -707,7 +709,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         refreshVideoOutputSummary()
 
         startButton.addTarget(self, action: #selector(toggleReceiver), for: .touchUpInside)
-        startButton.setTitle(CWL("一键连接车机 CarPlay | 免手动"), for: .normal)
+        startButton.setTitle(CWL("启动 CarPlay"), for: .normal)
         startButton.setSymbol("bolt.fill")
 
         inlineVideoContainer.isHidden = true
@@ -1206,7 +1208,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         receiverPicker.configuration = pickerConfig
 
         let stack = UIStackView(arrangedSubviews: [
-            makeCardEyebrow(CWL("快速直连")),
             quickTitleLabel,
             quickSubtitleLabel,
             startButton,
@@ -1216,7 +1217,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         ])
         stack.axis = .vertical
         stack.spacing = 12
-        stack.setCustomSpacing(10, after: quickTitleLabel)
+        stack.setCustomSpacing(8, after: quickTitleLabel)
         stack.setCustomSpacing(18, after: quickSubtitleLabel)
         stack.setCustomSpacing(16, after: startButton)
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -1405,7 +1406,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         body.textColor = HomePalette.secondaryText
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = 6
-        body.attributedText = NSAttributedString(string: CWL("1. 在仪表上打开「手机互联 / 投屏」页面\n2. iPhone 加入仪表 Wi-Fi（常见 192.168.0.x 或 192.168.49.x）\n3. 回到「显示设置」，点一键连接车机 CarPlay"), attributes: [
+        body.attributedText = NSAttributedString(string: CWL("1. 在仪表上打开「手机互联 / 投屏」页面\n2. iPhone 加入仪表 Wi-Fi（常见 192.168.0.x 或 192.168.49.x）\n3. 回到「显示设置」，点启动 CarPlay"), attributes: [
             .font: UIFont.systemFont(ofSize: 14, weight: .medium),
             .foregroundColor: HomePalette.secondaryText,
             .paragraphStyle: paragraph
@@ -1539,26 +1540,39 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         let plan = planDisplay(for: targetScreen)
         fpsBadgeLabel.text = "\(plan.fps) FPS"
         vehicleArtView.setImage(VehicleProfileStore.heroImage)
+        if let selection = VehicleProfileStore.catalogSelection,
+           VehicleCatalogService.cachedImage(relativePath: selection.imagePath) == nil,
+           catalogImageDownloadingPath != selection.imagePath {
+            catalogImageDownloadingPath = selection.imagePath
+            Task { [weak self] in
+                let image = await VehicleCatalogService.downloadImage(relativePath: selection.imagePath)
+                await MainActor.run {
+                    guard let self else { return }
+                    if self.catalogImageDownloadingPath == selection.imagePath {
+                        self.catalogImageDownloadingPath = nil
+                    }
+                    if image != nil {
+                        self.refreshHomeUI()
+                        self.reloadVisibleSettings()
+                    }
+                }
+            }
+        }
     }
 
     private func refreshQuickConnectUI() {
         let local = modeControl.selectedSegmentIndex == 1
         let remote = modeControl.selectedSegmentIndex == 2
-        let highlight = remote ? "iPad" : (local ? "CarPlay" : CWL("浏览器"))
-        let baseFont = UIFont.systemFont(ofSize: 26, weight: .heavy)
-        let attributed = NSMutableAttributedString(
-            string: CWL("一键连接车机 "),
+        let headingText = remote ? "iPad" : (local ? "CarPlay" : CWL("浏览器"))
+        let baseFont = UIFont.systemFont(ofSize: 28, weight: .heavy)
+        quickTitleLabel.attributedText = NSAttributedString(
+            string: headingText,
             attributes: [.font: baseFont, .foregroundColor: HomePalette.primaryText.resolvedColor(with: traitCollection)]
         )
-        attributed.append(NSAttributedString(
-            string: highlight,
-            attributes: [.font: baseFont, .foregroundColor: HomePalette.accent.resolvedColor(with: traitCollection)]
-        ))
-        quickTitleLabel.attributedText = attributed
         if remote {
             quickSubtitleLabel.text = CWL("选择 iPad 接收端 → 启动投送")
         } else if local {
-            quickSubtitleLabel.text = CWL("加入仪表热点 → 打开互联页 → 启动投屏，全程免手动")
+            quickSubtitleLabel.text = CWL("连接仪表 Wi-Fi 后启动 CarPlay")
         } else {
             quickSubtitleLabel.text = CWL("打开局域网接收页 → 车机浏览器访问 → 启动投屏")
         }
@@ -1566,13 +1580,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         if waitingForNetwork {
             title = CWL("取消连接")
         } else if running {
-            title = CWL("停止投屏")
+            title = CWL("停止 CarPlay")
         } else if remote {
-            title = CWL("一键连接 iPad")
-        } else if local {
-            title = instrumentAutoStartSwitch.isOn ? CWL("一键连接车机 CarPlay | 免手动") : CWL("一键连接车机 CarPlay")
+            title = CWL("连接 iPad")
         } else {
-            title = CWL("一键启动局域网投屏")
+            title = CWL("启动 CarPlay")
         }
         startButton.setTitle(title, for: .normal)
         startButton.setSymbol((running || waitingForNetwork) ? "stop.fill" : "bolt.fill")
@@ -2529,7 +2541,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             antBMS.setReceiving(true)
             startButton.setTitle(CWL("停止 CarPlay"), for: .normal)
             startButton.configuration?.image = UIImage(systemName: "stop.fill")
-            statusLabel.text = CWL("正在启动本田 CarPlay…")
+            statusLabel.text = CWL("正在启动 CarPlay…")
             UIApplication.shared.isIdleTimerDisabled = true
             let startupID = UUID()
             localStartupID = startupID
@@ -2801,7 +2813,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         refreshVideoOutputSummary()
         startButton.isEnabled = identity != nil
         startButton.configuration?.image = UIImage(systemName: "play.fill")
-        startButton.setTitle(remote ? CWL("连接到 iPad") : local ? CWL("启动本田 CarPlay") : CWL("启动 CarPlay 接收屏"), for: .normal)
+        startButton.setTitle(remote ? CWL("连接 iPad") : CWL("启动 CarPlay"), for: .normal)
         statusLabel.text = identity == nil ? CWL("需要导入 MFi 身份") : remote ? CWL("请选择接收端") : CWL("准备就绪")
         refreshCurrentNetwork(requestPermission: false)
         refreshHomeUI()
@@ -3813,16 +3825,29 @@ extension ReceiverViewController {
     fileprivate func vehicleDisplayPage() -> SettingsPageController {
         page(CWL("首页车辆卡片")) { [unowned self] in
             let profile = VehicleProfileStore.profile(defaults: self.defaultVehicleProfile)
-            let imageDetail = VehicleProfileStore.heroImage != nil ? CWL("已加载车型图片") : CWL("内置踏板车插画")
+            let imageDetail = VehicleProfileStore.imageSourceDescription
             return [
+                SettingsSection(CWL("车型图片"), footer: CWL("默认显示 Honda 标志；可从相册选择自己的车图，或从 GitHub 官方车型库选择五羊本田 / 新大洲本田车型。"), [
+                    .info(CWL("当前图片"), imageDetail),
+                    .action(CWL("使用默认 Honda 标志"), icon: ("car.side.fill", .systemBlue)) { [unowned self] in
+                        VehicleProfileStore.resetImageToDefault()
+                        self.refreshHomeUI()
+                        self.reloadVisibleSettings()
+                    },
+                    .action(CWL("从相册选择车型图片"), icon: ("photo", .systemBlue)) { [unowned self] in
+                        self.pickVehicleHeroImage()
+                    },
+                    .action(CWL("从官方车型库选择"), icon: ("globe", .systemTeal)) { [unowned self] in
+                        self.openVehicleCatalog()
+                    }
+                ]),
                 SettingsSection(CWL("展示信息"), footer: CWL("仅用于首页车辆卡片展示，不影响实际投屏和车机连接。"), [
                     self.vehicleProfileRow(CWL("品牌 / 车系"), value: profile.brand, placeholder: "本田") { profile, value in profile.brand = value },
                     self.vehicleProfileRow(CWL("车型"), value: profile.model, placeholder: "全适配") { profile, value in profile.model = value },
                     self.vehicleProfileRow(CWL("颜色"), value: profile.color, placeholder: "星夜黑") { profile, value in profile.color = value },
                     self.vehicleProfileRow(CWL("年份"), value: profile.year, placeholder: "2026") { profile, value in profile.year = value }
                 ]),
-                SettingsSection(CWL("车型图片"), footer: CWL("把官方车型图保存为 vehicle-hero.png 放入 App/Support 即可自动替换内置插画。"), [
-                    .info(CWL("当前图片"), imageDetail),
+                SettingsSection([
                     .action(CWL("恢复默认展示"), icon: ("arrow.counterclockwise", .systemBlue)) { [unowned self] in
                         VehicleProfileStore.reset()
                         self.refreshHomeUI()
@@ -3831,6 +3856,40 @@ extension ReceiverViewController {
                 ])
             ]
         }
+    }
+
+    private func pickVehicleHeroImage() {
+        guard !importingVehicleHeroImage else { return }
+        importingVehicleHeroImage = true
+        var configuration = PHPickerConfiguration()
+        configuration.filter = .images
+        configuration.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = self
+        topPresenter.present(picker, animated: true)
+    }
+
+    private func openVehicleCatalog() {
+        let selection = VehicleProfileStore.catalogSelection
+        let controller = VehicleCatalogViewController(
+            selectedBrandId: selection?.brandId,
+            selectedModelId: selection?.modelId
+        ) { [weak self] brand, model in
+            guard let self else { return }
+            VehicleProfileStore.saveCatalogSelection(brand: brand, model: model)
+            self.refreshHomeUI()
+            self.reloadVisibleSettings()
+            let path = model.image
+            Task { [weak self] in
+                let image = await VehicleCatalogService.downloadImage(relativePath: path)
+                await MainActor.run {
+                    guard let self, image != nil else { return }
+                    self.refreshHomeUI()
+                    self.reloadVisibleSettings()
+                }
+            }
+        }
+        settingsNavigation?.pushViewController(controller, animated: true)
     }
 
     private func pickVehicleIcon() {
@@ -4523,6 +4582,8 @@ extension ReceiverViewController: UIAdaptivePresentationControllerDelegate {
 
 extension ReceiverViewController: PHPickerViewControllerDelegate {
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        let isHero = importingVehicleHeroImage
+        importingVehicleHeroImage = false
         guard let provider = results.first?.itemProvider else {
             picker.dismiss(animated: true)
             return
@@ -4530,7 +4591,27 @@ extension ReceiverViewController: PHPickerViewControllerDelegate {
         let identifier = provider.registeredTypeIdentifiers.first { UTType($0)?.conforms(to: .image) == true }
             ?? UTType.image.identifier
         picker.dismiss(animated: true) { [weak self] in
-            self?.importVehicleIcon(from: provider, typeIdentifier: identifier)
+            if isHero {
+                self?.importVehicleHeroImage(from: provider, typeIdentifier: identifier)
+            } else {
+                self?.importVehicleIcon(from: provider, typeIdentifier: identifier)
+            }
+        }
+    }
+
+    private func importVehicleHeroImage(from provider: NSItemProvider, typeIdentifier: String) {
+        provider.loadDataRepresentation(forTypeIdentifier: typeIdentifier) { [weak self] data, _ in
+            let image = data.flatMap { UIImage(data: $0) }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                guard let image else {
+                    self.alert(CWL("无法读取图片"), CWL("请选择另一张照片再试。"))
+                    return
+                }
+                VehicleProfileStore.saveCustomImage(image)
+                self.refreshHomeUI()
+                self.reloadVisibleSettings()
+            }
         }
     }
 

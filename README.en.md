@@ -3,8 +3,8 @@
 > **This repository is the standalone HondaDash iOS project, based on [xmz28/CarWithin](https://github.com/xmz28/CarWithin) v1.0.6**, adding Honda motorcycle dashboard mirroring.
 >
 > - Author: **gcjer** ｜ Douyin: **贝贝南瓜狗**
-> - Bundle ID: `com.gcjer.CarWithinWuyang`
-> - Version: **0.1.0 (build 1)**
+> - Bundle ID: `com.gcjer.HondaDash`
+> - Version: **0.1.0 (build 2)**
 > - Upstream: https://github.com/xmz28/CarWithin
 
 [English](README.en.md) · **简体中文**

@@ -3,8 +3,8 @@
 > **本仓库是基于 [xmz28/CarWithin](https://github.com/xmz28/CarWithin) v1.0.6 二次开发的独立 HondaDash iOS 项目**，在原项目基础上加入本田系摩托车仪表投屏。
 >
 > - 作者：**gcjer** ｜ 抖音：**贝贝南瓜狗**
-> - 包名：`com.gcjer.CarWithinWuyang`
-> - 当前版本：**0.1.0（构建 1）**
+> - 包名：`com.gcjer.HondaDash`
+> - 当前版本：**0.1.0（构建 2）**
 > - 原项目：https://github.com/xmz28/CarWithin
 
 [English](README.en.md) · **简体中文**

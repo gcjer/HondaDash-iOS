@@ -1,0 +1,393 @@
+{
+  "brand": {
+    "id": "sundiro-honda",
+    "name": "新大洲本田"
+  },
+  "models": [
+    {
+      "id": "CBF150T",
+      "name": "CBF150T",
+      "code": "CBF150T",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CBF150T.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CBF150T_152.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/08/17/f897a1cd959fd8161bd772f263a53a79.png",
+      "status": "停售",
+      "color": "烟灰"
+    },
+    {
+      "id": "CBF150SE",
+      "name": "CBF150SE",
+      "code": "CBF150SE",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CBF150SE.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CBF150SE_120.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/04/11/3614e7aba67eba3c6e90697ccaada515.png",
+      "status": "停售",
+      "color": "珍珠黑"
+    },
+    {
+      "id": "CBF150RE",
+      "name": "CBF150RE",
+      "code": "CBF150RE",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CBF150RE.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CBF150RE_119.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/04/11/582cd836a4b2da66142cee9c046e5274.png",
+      "status": "停售",
+      "color": "牛油果绿"
+    },
+    {
+      "id": "CBF150E",
+      "name": "CBF150E",
+      "code": "CBF150E",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CBF150E.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CBF150E_118.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/04/11/a1b6f66eaf7bf15341684095f942bdc3.png",
+      "status": "停售",
+      "color": "荧光红"
+    },
+    {
+      "id": "CB190TR",
+      "name": "CB190TR",
+      "code": "CB190TR",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CB190TR.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CB190TR_36.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2024/11/22/1732246533673ffc051726a.png",
+      "status": "在售",
+      "color": "山茶红"
+    },
+    {
+      "id": "GL150U",
+      "name": "GL150U",
+      "code": "GL150U",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/GL150U.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/GL150U_37.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2024/11/22/1732246925673ffd8da5693.png",
+      "status": "在售",
+      "color": "特黑"
+    },
+    {
+      "id": "CBF150C",
+      "name": "CBF150C",
+      "code": "CBF150C",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CBF150C.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CBF150C_40.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2024/11/19/1732026899673ca213f3aec.png",
+      "status": "在售",
+      "color": "珍珠黑"
+    },
+    {
+      "id": "CBF150S",
+      "name": "CBF150S",
+      "code": "CBF150S",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CBF150S.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CBF150S_95.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/02/06/173882634767a4626b19aee.png",
+      "status": "在售",
+      "color": "荧光红"
+    },
+    {
+      "id": "CBF125T",
+      "name": "CBF125T",
+      "code": "CBF125T",
+      "category": "跨骑",
+      "image": "images/sundiro-honda/CBF125T.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CBF125T_97.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/02/11/173926268267ab0adacb8ea.png",
+      "status": "在售",
+      "color": "透明红"
+    },
+    {
+      "id": "NS125FX",
+      "name": "NS125FX",
+      "code": "NS125FX",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125FX.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125FX_155.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/09/11/beea2f21fddf82a923ed1a614724740b.png",
+      "status": "停售",
+      "color": "未来黄"
+    },
+    {
+      "id": "NS125FX_GUNDAMSEED",
+      "name": "NS125FX 自由高达联名限量版",
+      "code": "NS125FX_GUNDAMSEED",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125FX_GUNDAMSEED.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125FX_GUNDAMSEED_154.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/09/11/cc8b437c9dc264558876fed3469de732.png",
+      "status": "停售",
+      "color": "限量色"
+    },
+    {
+      "id": "NS125RX_2026",
+      "name": "NS125RX 2026款",
+      "code": "NS125RX_2026",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125RX_2026.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125RX_2026_153.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/09/09/cf5d191c1a8bb804ab48f8a9a1dc6e07.png",
+      "status": "停售",
+      "color": "曜夜黑"
+    },
+    {
+      "id": "NS125GU_2026",
+      "name": "NS125GU 2026款",
+      "code": "NS125GU_2026",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125GU_2026.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125GU_2026_151.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/08/06/a832158ab42bf4fdca4448e15b8db08e.png",
+      "status": "停售",
+      "color": "极光绿"
+    },
+    {
+      "id": "NS150LA_2026",
+      "name": "NS150LA 2026款",
+      "code": "NS150LA_2026",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS150LA_2026.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS150LA_2026_125.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/06/27/332036a6bc4cb1d5061bdfc8c6c7bcec.png",
+      "status": "停售",
+      "color": "曜石绿"
+    },
+    {
+      "id": "NS150GX_2026",
+      "name": "NS150GX 2026款",
+      "code": "NS150GX_2026",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS150GX_2026.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS150GX_2026_124.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/06/01/48266a37042301348352cc29cdc544ce.png",
+      "status": "停售",
+      "color": "炽焰橙"
+    },
+    {
+      "id": "NS125LA_2026",
+      "name": "NS125LA 2026款",
+      "code": "NS125LA_2026",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125LA_2026.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125LA_2026_123.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/05/19/e8624fbe4d9aeab7661edfa9926c0c98.png",
+      "status": "停售",
+      "color": "星辰紫"
+    },
+    {
+      "id": "NS150ES",
+      "name": "NS150ES",
+      "code": "NS150ES",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS150ES.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS150ES_122.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/05/12/d20937ae3ba8dd652e09c31969fde2c1.png",
+      "status": "停售",
+      "color": "极光绿"
+    },
+    {
+      "id": "NS125A",
+      "name": "NS125A",
+      "code": "NS125A",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125A.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125A_121.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/05/12/097ef31782f9fce2f8bbaa8cc6a037d5.png",
+      "status": "停售",
+      "color": "云雾白"
+    },
+    {
+      "id": "SquareX125",
+      "name": "SquareX125",
+      "code": "SquareX125",
+      "category": "踏板",
+      "image": "images/sundiro-honda/SquareX125.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/SquareX125_108.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/06/24/689488d44d25ca116729d32bf6106abb.png",
+      "status": "在售",
+      "color": "牛油果绿"
+    },
+    {
+      "id": "NS150XC",
+      "name": "NS150XC",
+      "code": "NS150XC",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS150XC.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS150XC_109.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/02/08/73bee3e98ba96e333991027599176340.png",
+      "status": "在售",
+      "color": "曙光棕"
+    },
+    {
+      "id": "NS125U",
+      "name": "NS125U",
+      "code": "NS125U",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125U.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125U_110.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/09/30/14f0b331a257a6c14278d39f4dbc2aab.png",
+      "status": "在售",
+      "color": "焕彩白"
+    },
+    {
+      "id": "ziyou_today",
+      "name": "自由 Today",
+      "code": "ziyou_today",
+      "category": "踏板",
+      "image": "images/sundiro-honda/ziyou_today.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/ziyou_today_107.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/08/19/2ceba16eb10c22c4562bf09b72251ee9.png",
+      "status": "在售",
+      "color": "焕彩白"
+    },
+    {
+      "id": "NS150LA",
+      "name": "NS150LA",
+      "code": "NS150LA",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS150LA.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS150LA_102.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/06/23/17506469246858c08c78fca.png",
+      "status": "在售",
+      "color": "未来黄"
+    },
+    {
+      "id": "NS125GU",
+      "name": "NS125GU",
+      "code": "NS125GU",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125GU.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125GU_101.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/06/17/17501569506851469614018.png",
+      "status": "在售",
+      "color": "灰黑"
+    },
+    {
+      "id": "NS150GX",
+      "name": "NS150GX",
+      "code": "NS150GX",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS150GX.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS150GX_99.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/03/19/174235045967da287b260ac.png",
+      "status": "在售",
+      "color": "曜夜黑"
+    },
+    {
+      "id": "NS125LA_2025MY",
+      "name": "NS125LA 2025款",
+      "code": "NS125LA_2025MY",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125LA_2025MY.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125LA_2025MY_94.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/01/15/17369334026787801a72881.png",
+      "status": "在售",
+      "color": "经典红白"
+    },
+    {
+      "id": "NS125RX",
+      "name": "NS125RX",
+      "code": "NS125RX",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125RX.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125RX_49.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/01/15/1736934008678782786658d.png",
+      "status": "在售",
+      "color": "珍珠黑"
+    },
+    {
+      "id": "NS125D",
+      "name": "NS125D新贴花",
+      "code": "NS125D",
+      "category": "踏板",
+      "image": "images/sundiro-honda/NS125D.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/NS125D_53.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2024/11/20/1732036291673cc6c3ce470.png",
+      "status": "在售",
+      "color": "女神红"
+    },
+    {
+      "id": "EYUN110",
+      "name": "e韵110FI",
+      "code": "EYUN110",
+      "category": "踏板",
+      "image": "images/sundiro-honda/EYUN110.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/EYUN110_58.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2024/11/20/1732038517673ccf7529dff.png",
+      "status": "停售",
+      "color": "珍珠黑"
+    },
+    {
+      "id": "CC110",
+      "name": "CC110特别版",
+      "code": "CC110",
+      "category": "弯梁",
+      "image": "images/sundiro-honda/CC110.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CC110_117.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2026/03/19/81f918875660b9150d81991ea5fe37a1.png",
+      "status": "停售",
+      "color": "特别版"
+    },
+    {
+      "id": "CROSS_CUB110",
+      "name": "HONDA CROSS CUB",
+      "code": "CROSS_CUB110",
+      "category": "弯梁",
+      "image": "images/sundiro-honda/CROSS_CUB110.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/CROSS_CUB110_105.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/08/05/49a9a669955824403ab15e1a0a61ce19.png",
+      "status": "停售",
+      "color": "海盐苏打"
+    },
+    {
+      "id": "wave110s",
+      "name": "WAVE110S",
+      "code": "wave110s",
+      "category": "弯梁",
+      "image": "images/sundiro-honda/wave110s.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/wave110s_43.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2024/11/19/1732029354673cabaa3508a.png",
+      "status": "停售",
+      "color": "三色款"
+    },
+    {
+      "id": "wave110T",
+      "name": "WAVE110T",
+      "code": "wave110T",
+      "category": "弯梁",
+      "image": "images/sundiro-honda/wave110T.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/wave110T_44.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2024/11/19/1732029814673cad769765d.png",
+      "status": "停售",
+      "color": "别克红"
+    },
+    {
+      "id": "DM8",
+      "name": "DM8",
+      "code": "DM8",
+      "category": "电动摩托车",
+      "image": "images/sundiro-honda/DM8.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/DM8_113.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/12/29/3f26118d2b9b38ce737a57d14ec4cd91.png",
+      "status": "停售",
+      "color": "暖阳橙"
+    },
+    {
+      "id": "DM7",
+      "name": "DM7",
+      "code": "DM7",
+      "category": "电动摩托车",
+      "image": "images/sundiro-honda/DM7.png",
+      "pageUrl": "https://www.honda-sundiro.com/product_details/DM7_115.html",
+      "sourceImageUrl": "https://www.honda-sundiro.com/uploads/images/2025/12/30/87126849f09a6ffdef1bb29381b3aec2.png",
+      "status": "停售",
+      "color": "奶白"
+    }
+  ]
+}

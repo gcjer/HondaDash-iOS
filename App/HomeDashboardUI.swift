@@ -479,7 +479,6 @@ final class HomeStatusLabel: UILabel {
 /// in App/Support or an asset named `vehicle-hero`); otherwise draw a built-in scooter.
 final class VehicleArtView: UIView {
     private let imageView = UIImageView()
-    private var heroImage: UIImage?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -502,205 +501,18 @@ final class VehicleArtView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     func setImage(_ image: UIImage?) {
-        heroImage = image
         imageView.image = image
         imageView.isHidden = image == nil
-        setNeedsDisplay()
     }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        setNeedsDisplay()
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        setNeedsDisplay()
     }
 
-    override func draw(_ rect: CGRect) {
-        guard heroImage == nil, let ctx = UIGraphicsGetCurrentContext() else { return }
-        // Crop the drawing canvas to the scooter bounds so it fills the hero area.
-        let design = CGSize(width: 280, height: 200)
-        let scale = min(bounds.width / design.width, bounds.height / design.height)
-        guard scale > 0 else { return }
-        ctx.saveGState()
-        ctx.translateBy(x: (bounds.width - design.width * scale) / 2 - 25 * scale,
-                        y: (bounds.height - design.height * scale) / 2 - 19 * scale)
-        ctx.scaleBy(x: scale, y: scale)
-        drawScooter(in: ctx)
-        ctx.restoreGState()
-    }
-
-    private func drawScooter(in ctx: CGContext) {
-        func gradientFill(_ path: UIBezierPath, _ colors: [UIColor], _ start: CGPoint, _ end: CGPoint) {
-            ctx.saveGState()
-            path.addClip()
-            let locations: [CGFloat] = colors.count <= 2 ? [0, 1] : colors.enumerated().map { index, _ in
-                CGFloat(index) / CGFloat(max(1, colors.count - 1))
-            }
-            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                         colors: colors.map(\.cgColor) as CFArray,
-                                         locations: locations) {
-                ctx.drawLinearGradient(gradient, start: start, end: end, options: [])
-            }
-            ctx.restoreGState()
-        }
-        func wheel(center: CGPoint, radius: CGFloat) {
-            let tireRect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-            let tire = UIBezierPath(ovalIn: tireRect)
-            gradientFill(tire, [UIColor(white: 0.16, alpha: 1), UIColor(white: 0.035, alpha: 1)],
-                         CGPoint(x: center.x, y: center.y - radius), CGPoint(x: center.x, y: center.y + radius))
-            let rimRect = tireRect.insetBy(dx: 9, dy: 9)
-            let rim = UIBezierPath(ovalIn: rimRect)
-            gradientFill(rim, [UIColor(red: 0.48, green: 0.55, blue: 0.68, alpha: 1), UIColor(red: 0.16, green: 0.20, blue: 0.29, alpha: 1)],
-                         CGPoint(x: center.x - radius, y: center.y - radius), CGPoint(x: center.x + radius, y: center.y + radius))
-            let hub = UIBezierPath(ovalIn: tireRect.insetBy(dx: 20, dy: 20))
-            UIColor(red: 0.68, green: 0.76, blue: 0.90, alpha: 1).setFill()
-            hub.fill()
-            let spoke = UIBezierPath()
-            for index in 0..<6 {
-                let angle = CGFloat(index) * .pi / 3
-                spoke.move(to: center)
-                spoke.addLine(to: CGPoint(x: center.x + CGFloat(cos(Double(angle))) * (radius - 20),
-                                          y: center.y + CGFloat(sin(Double(angle))) * (radius - 20)))
-            }
-            UIColor(red: 0.10, green: 0.13, blue: 0.20, alpha: 0.9).setStroke()
-            spoke.lineWidth = 3
-            spoke.stroke()
-            let cap = UIBezierPath(ovalIn: tireRect.insetBy(dx: radius - 8, dy: radius - 8))
-            UIColor(red: 0.12, green: 0.15, blue: 0.23, alpha: 1).setFill()
-            cap.fill()
-        }
-
-        // Ground shadow
-        let shadow = UIBezierPath(ovalIn: CGRect(x: 30, y: 196, width: 270, height: 16))
-        UIColor.black.withAlphaComponent(traitCollection.userInterfaceStyle == .dark ? 0.38 : 0.18).setFill()
-        shadow.fill()
-
-        wheel(center: CGPoint(x: 72, y: 166), radius: 33)
-        wheel(center: CGPoint(x: 250, y: 166), radius: 33)
-
-        // Front fork
-        let fork = UIBezierPath()
-        fork.move(to: CGPoint(x: 98, y: 108))
-        fork.addLine(to: CGPoint(x: 72, y: 166))
-        UIColor(red: 0.56, green: 0.63, blue: 0.76, alpha: 1).setStroke()
-        fork.lineWidth = 7
-        fork.lineCapStyle = .round
-        fork.stroke()
-
-        // Rear swing arm / exhaust
-        let exhaust = UIBezierPath(roundedRect: CGRect(x: 210, y: 166, width: 56, height: 14), cornerRadius: 7)
-        gradientFill(exhaust, [UIColor(red: 0.50, green: 0.57, blue: 0.70, alpha: 1), UIColor(red: 0.15, green: 0.18, blue: 0.26, alpha: 1)],
-                     CGPoint(x: 210, y: 166), CGPoint(x: 266, y: 180))
-
-        // Main body / fairing
-        let body = UIBezierPath()
-        body.move(to: CGPoint(x: 42, y: 118))
-        body.addCurve(to: CGPoint(x: 78, y: 74), controlPoint1: CGPoint(x: 48, y: 92), controlPoint2: CGPoint(x: 62, y: 77))
-        body.addCurve(to: CGPoint(x: 108, y: 90), controlPoint1: CGPoint(x: 90, y: 72), controlPoint2: CGPoint(x: 104, y: 78))
-        body.addCurve(to: CGPoint(x: 122, y: 142), controlPoint1: CGPoint(x: 114, y: 106), controlPoint2: CGPoint(x: 118, y: 126))
-        body.addLine(to: CGPoint(x: 188, y: 148))
-        body.addCurve(to: CGPoint(x: 220, y: 118), controlPoint1: CGPoint(x: 204, y: 148), controlPoint2: CGPoint(x: 208, y: 128))
-        body.addCurve(to: CGPoint(x: 286, y: 106), controlPoint1: CGPoint(x: 240, y: 108), controlPoint2: CGPoint(x: 264, y: 100))
-        body.addCurve(to: CGPoint(x: 280, y: 146), controlPoint1: CGPoint(x: 298, y: 118), controlPoint2: CGPoint(x: 294, y: 136))
-        body.addCurve(to: CGPoint(x: 214, y: 160), controlPoint1: CGPoint(x: 264, y: 154), controlPoint2: CGPoint(x: 238, y: 154))
-        body.addCurve(to: CGPoint(x: 150, y: 168), controlPoint1: CGPoint(x: 196, y: 166), controlPoint2: CGPoint(x: 174, y: 168))
-        body.addLine(to: CGPoint(x: 112, y: 158))
-        body.addCurve(to: CGPoint(x: 60, y: 152), controlPoint1: CGPoint(x: 92, y: 158), controlPoint2: CGPoint(x: 74, y: 158))
-        body.close()
-        gradientFill(body,
-                     [UIColor(red: 0.32, green: 0.37, blue: 0.47, alpha: 1),
-                      UIColor(red: 0.12, green: 0.15, blue: 0.21, alpha: 1),
-                      UIColor(red: 0.05, green: 0.07, blue: 0.11, alpha: 1)],
-                     CGPoint(x: 60, y: 80), CGPoint(x: 240, y: 180))
-
-        // Rear side panel
-        let rearPanel = UIBezierPath()
-        rearPanel.move(to: CGPoint(x: 196, y: 118))
-        rearPanel.addCurve(to: CGPoint(x: 282, y: 108), controlPoint1: CGPoint(x: 220, y: 110), controlPoint2: CGPoint(x: 252, y: 104))
-        rearPanel.addCurve(to: CGPoint(x: 270, y: 142), controlPoint1: CGPoint(x: 290, y: 118), controlPoint2: CGPoint(x: 282, y: 134))
-        rearPanel.addCurve(to: CGPoint(x: 212, y: 150), controlPoint1: CGPoint(x: 250, y: 146), controlPoint2: CGPoint(x: 230, y: 148))
-        rearPanel.close()
-        gradientFill(rearPanel,
-                     [UIColor(red: 0.22, green: 0.28, blue: 0.38, alpha: 1),
-                      UIColor(red: 0.08, green: 0.10, blue: 0.16, alpha: 1)],
-                     CGPoint(x: 200, y: 105), CGPoint(x: 270, y: 150))
-
-        // Seat
-        let seat = UIBezierPath()
-        seat.move(to: CGPoint(x: 140, y: 104))
-        seat.addCurve(to: CGPoint(x: 250, y: 92), controlPoint1: CGPoint(x: 176, y: 94), controlPoint2: CGPoint(x: 216, y: 88))
-        seat.addCurve(to: CGPoint(x: 270, y: 102), controlPoint1: CGPoint(x: 260, y: 92), controlPoint2: CGPoint(x: 268, y: 96))
-        seat.addCurve(to: CGPoint(x: 250, y: 112), controlPoint1: CGPoint(x: 270, y: 108), controlPoint2: CGPoint(x: 262, y: 112))
-        seat.addLine(to: CGPoint(x: 152, y: 118))
-        seat.addCurve(to: CGPoint(x: 140, y: 104), controlPoint1: CGPoint(x: 144, y: 114), controlPoint2: CGPoint(x: 140, y: 110))
-        seat.close()
-        gradientFill(seat, [UIColor(red: 0.20, green: 0.23, blue: 0.30, alpha: 1), UIColor(red: 0.055, green: 0.065, blue: 0.09, alpha: 1)],
-                     CGPoint(x: 170, y: 88), CGPoint(x: 210, y: 120))
-
-        // Front fender
-        let fender = UIBezierPath()
-        fender.move(to: CGPoint(x: 34, y: 146))
-        fender.addCurve(to: CGPoint(x: 110, y: 148), controlPoint1: CGPoint(x: 52, y: 122), controlPoint2: CGPoint(x: 92, y: 124))
-        fender.addCurve(to: CGPoint(x: 100, y: 158), controlPoint1: CGPoint(x: 108, y: 152), controlPoint2: CGPoint(x: 104, y: 156))
-        fender.addCurve(to: CGPoint(x: 42, y: 154), controlPoint1: CGPoint(x: 82, y: 140), controlPoint2: CGPoint(x: 58, y: 140))
-        fender.close()
-        gradientFill(fender, [UIColor(red: 0.28, green: 0.33, blue: 0.43, alpha: 1), UIColor(red: 0.09, green: 0.11, blue: 0.16, alpha: 1)],
-                     CGPoint(x: 40, y: 132), CGPoint(x: 90, y: 160))
-
-        // Windshield
-        let windshield = UIBezierPath()
-        windshield.move(to: CGPoint(x: 76, y: 74))
-        windshield.addCurve(to: CGPoint(x: 96, y: 30), controlPoint1: CGPoint(x: 80, y: 54), controlPoint2: CGPoint(x: 86, y: 38))
-        windshield.addCurve(to: CGPoint(x: 114, y: 34), controlPoint1: CGPoint(x: 102, y: 26), controlPoint2: CGPoint(x: 110, y: 28))
-        windshield.addCurve(to: CGPoint(x: 112, y: 84), controlPoint1: CGPoint(x: 118, y: 50), controlPoint2: CGPoint(x: 118, y: 70))
-        windshield.addCurve(to: CGPoint(x: 76, y: 74), controlPoint1: CGPoint(x: 98, y: 84), controlPoint2: CGPoint(x: 86, y: 80))
-        windshield.close()
-        UIColor(white: 1.0, alpha: traitCollection.userInterfaceStyle == .dark ? 0.22 : 0.55).setFill()
-        windshield.fill()
-        UIColor(white: 1.0, alpha: 0.42).setStroke()
-        windshield.lineWidth = 1.5
-        windshield.stroke()
-
-        // Handlebar and mirror
-        let handlebar = UIBezierPath()
-        handlebar.move(to: CGPoint(x: 106, y: 70))
-        handlebar.addLine(to: CGPoint(x: 142, y: 64))
-        UIColor(red: 0.12, green: 0.15, blue: 0.22, alpha: 1).setStroke()
-        handlebar.lineWidth = 5
-        handlebar.lineCapStyle = .round
-        handlebar.stroke()
-
-        let mirrorStem = UIBezierPath()
-        mirrorStem.move(to: CGPoint(x: 132, y: 64))
-        mirrorStem.addLine(to: CGPoint(x: 146, y: 44))
-        UIColor(red: 0.36, green: 0.42, blue: 0.54, alpha: 1).setStroke()
-        mirrorStem.lineWidth = 3
-        mirrorStem.lineCapStyle = .round
-        mirrorStem.stroke()
-        let mirror = UIBezierPath(ovalIn: CGRect(x: 138, y: 34, width: 22, height: 12))
-        UIColor(red: 0.30, green: 0.36, blue: 0.48, alpha: 1).setFill()
-        mirror.fill()
-
-        // Headlight
-        let headlight = UIBezierPath(ovalIn: CGRect(x: 46, y: 96, width: 22, height: 12))
-        UIColor(red: 0.72, green: 0.88, blue: 1.00, alpha: 0.95).setFill()
-        headlight.fill()
-        let headlightGlow = UIBezierPath(ovalIn: CGRect(x: 40, y: 90, width: 34, height: 24))
-        UIColor(red: 0.45, green: 0.70, blue: 1.00, alpha: 0.20).setFill()
-        headlightGlow.fill()
-
-        // Accent line along the floorboard
-        let accent = UIBezierPath()
-        accent.move(to: CGPoint(x: 120, y: 152))
-        accent.addLine(to: CGPoint(x: 184, y: 156))
-        HomePalette.accent.resolvedColor(with: traitCollection).withAlphaComponent(0.85).setStroke()
-        accent.lineWidth = 2.5
-        accent.lineCapStyle = .round
-        accent.stroke()
-    }
 }
 
 /// A left-aligned Wi-Fi preset row with a checkmark, title and detail line.

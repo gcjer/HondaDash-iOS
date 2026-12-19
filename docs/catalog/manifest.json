@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-19T01:59:10Z",
+  "brands": [
+    {
+      "id": "wuyang-honda",
+      "name": "五羊本田",
+      "models": "wuyang-honda/models.json"
+    },
+    {
+      "id": "sundiro-honda",
+      "name": "新大洲本田",
+      "models": "sundiro-honda/models.json"
+    }
+  ]
+}
