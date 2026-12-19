@@ -8,6 +8,11 @@ HondaDash 是一个全新的独立 iOS 项目，面向五羊本田、新大洲�
 
 [English](README.en.md) · **简体中文**
 
+[官网 hondadash.us](https://hondadash.us) · [下载页面](https://hondadash.us/download/) · [GitHub Releases](https://github.com/gcjer/HondaDash-iOS/releases) · [问题反馈](https://github.com/gcjer/HondaDash-iOS/issues)
+
+<p align="center"><a href="https://hondadash.us"><img src="docs/screenshots/app-home.jpg" alt="HondaDash iOS 首页" width="360"></a></p>
+
+
 [![Platform: iOS 16–18](https://img.shields.io/badge/iOS-16.0--18.x-blue)](#下载与安装)
 [![Version](https://img.shields.io/badge/version-0.1.9-brightgreen)](https://github.com/gcjer/HondaDash-iOS/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-orange)](LICENSE)
