@@ -4,7 +4,7 @@
 >
 > - Author: **gcjer** ｜ Douyin: **贝贝南瓜狗**
 > - Bundle ID: `com.gcjer.CarWithinWuyang`
-> - Version: **1.2.0 (build 49)**
+> - Version: **0.1.0 (build 1)**
 > - Upstream: https://github.com/xmz28/CarWithin
 
 [English](README.en.md) · **简体中文**

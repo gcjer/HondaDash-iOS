@@ -4,7 +4,7 @@
 >
 > - 作者：**gcjer** ｜ 抖音：**贝贝南瓜狗**
 > - 包名：`com.gcjer.CarWithinWuyang`
-> - 当前版本：**1.2.0（构建 49）**
+> - 当前版本：**0.1.0（构建 1）**
 > - 原项目：https://github.com/xmz28/CarWithin
 
 [English](README.en.md) · **简体中文**
