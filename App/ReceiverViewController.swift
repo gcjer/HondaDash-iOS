@@ -320,6 +320,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var instrumentAutoStartProbing = false
     private var instrumentAutoStartSuppressed: String?
     private var instrumentAutoStartGeneration = UUID()
+    private var instrumentStatusTimer: Timer?
+    private var instrumentStatusProbing = false
+    private var instrumentStatusChecked = false
+    private var instrumentStatusConnected = false
+    private var instrumentStatusGeneration = UUID()
 
     /// 5 寸 / 6.2 寸仪表共用地址与端口，只有画面规格不同。
     private var cfmotoProfile: CfmotoProfile? {
@@ -931,6 +936,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         loadIdentity()
         loadWiFiPassword()
         modeChanged()
+        ensureInstrumentStatusTimer()
+        probeInstrumentStatus()
         #if targetEnvironment(macCatalyst)
         log(CWL("正在 Mac Catalyst 上运行原生 UIKit 接收端"))
         #elseif targetEnvironment(simulator)
@@ -1635,21 +1642,17 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             wifiStatusValueLabel.text = CWL("未选择 Wi-Fi")
         }
         if running {
-            if displayedVideo {
-                if outputMode == .honda, let address = statusInstrumentAddress {
-                    instrumentStatusValueLabel.text = CWL("已连接 · {1}", [address])
-                } else {
-                    instrumentStatusValueLabel.text = CWL("已连接")
-                }
-            } else {
-                instrumentStatusValueLabel.text = CWL("正在连接…")
-            }
+            instrumentStatusValueLabel.text = displayedVideo ? CWL("已连接") : CWL("正在连接…")
         } else if outputMode == .honda {
-            instrumentStatusValueLabel.text = statusInstrumentAddress.map { CWL("自动 · {1}", [$0]) } ?? CWL("未连接")
-        } else if outputMode == .browser {
-            instrumentStatusValueLabel.text = browserAddress.map { CWL("局域网 · {1}", [$0]) } ?? CWL("未连接 Wi-Fi")
+            if instrumentStatusProbing && !instrumentStatusChecked {
+                instrumentStatusValueLabel.text = CWL("检测中…")
+            } else if instrumentStatusConnected {
+                instrumentStatusValueLabel.text = CWL("已连接")
+            } else {
+                instrumentStatusValueLabel.text = CWL("未连接")
+            }
         } else {
-            instrumentStatusValueLabel.text = headUnitOutput.selectedTitle
+            instrumentStatusValueLabel.text = CWL("不适用")
         }
         if running, displayedVideo {
             let plan = liveDisplay ?? planDisplay(for: targetScreen)
@@ -1803,6 +1806,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     deinit {
         instrumentAutoStartTimer?.invalidate()
+        instrumentStatusTimer?.invalidate()
         wifiPathMonitor.cancel()
         networkStartupTask?.cancel()
     }
@@ -1821,6 +1825,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         passwordLoadedForSSID = nil
         loadWiFiPassword()
         refreshWiFiPresetMenu(); refreshNetworkSummary()
+        instrumentStatusGeneration = UUID()
+        instrumentStatusChecked = false
+        instrumentStatusConnected = false
+        instrumentStatusProbing = false
+        ensureInstrumentStatusTimer()
+        probeInstrumentStatus()
         refreshHomeUI()
     }
     private func saveCurrentWiFiPreset() -> Bool {
@@ -2868,6 +2878,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         UIApplication.shared.isIdleTimerDisabled = false; setEditing(true)
         modeChanged()
         statusLabel.text = identity == nil ? CWL("需要导入 MFi 身份") : CWL("已停止")
+        instrumentStatusGeneration = UUID()
+        instrumentStatusChecked = false
+        instrumentStatusConnected = false
+        instrumentStatusProbing = false
+        ensureInstrumentStatusTimer()
+        probeInstrumentStatus()
         refreshHomeUI()
         log(CWL("CarPlay 接收已停止"))
     }
@@ -2892,6 +2908,44 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         startupHintTask = task
         DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: task)
     }
+    private func ensureInstrumentStatusTimer() {
+        guard UIApplication.shared.applicationState == .active,
+              outputMode == .honda, modeControl.selectedSegmentIndex == 1 else {
+            instrumentStatusTimer?.invalidate()
+            instrumentStatusTimer = nil
+            return
+        }
+        guard instrumentStatusTimer == nil else { return }
+        instrumentStatusTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            self?.probeInstrumentStatus()
+        }
+    }
+
+    private func probeInstrumentStatus() {
+        guard outputMode == .honda, modeControl.selectedSegmentIndex == 1,
+              UIApplication.shared.applicationState == .active,
+              !running, !waitingForNetwork, !instrumentStatusProbing else { return }
+        guard let endpoint = instrumentAutoStartEndpoint() else {
+            instrumentStatusChecked = true
+            instrumentStatusConnected = false
+            refreshConnectionStatusCard()
+            return
+        }
+        instrumentStatusProbing = true
+        let generation = instrumentStatusGeneration
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let verified = PxcAutoStartProbe.verify(localIP: endpoint.local, targetIP: endpoint.target)
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.instrumentStatusProbing = false
+                guard generation == self.instrumentStatusGeneration else { return }
+                self.instrumentStatusChecked = true
+                self.instrumentStatusConnected = verified
+                self.refreshConnectionStatusCard()
+            }
+        }
+    }
+
     private func instrumentAutoStartEndpoint() -> (local: String, target: String, key: String)? {
         guard outputMode.cfmoto, let local = ReceiverConfiguration.wifiIPv4Address() else { return nil }
         let typed = cfmotoAddressField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -2944,6 +2998,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     }
     @objc private func modeChanged() {
         ensureInstrumentAutoStartTimer()
+        instrumentStatusGeneration = UUID()
+        instrumentStatusChecked = false
+        instrumentStatusConnected = false
+        instrumentStatusProbing = false
+        ensureInstrumentStatusTimer()
+        probeInstrumentStatus()
         if UIDevice.current.userInterfaceIdiom == .phone { modeControl.selectedSegmentIndex = 1 }
         UserDefaults.standard.set(modeControl.selectedSegmentIndex, forKey: "connectionMode")
         let local = modeControl.selectedSegmentIndex == 1
@@ -3163,6 +3223,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     }
     @objc private func foregrounded() {
         ensureInstrumentAutoStartTimer()
+        ensureInstrumentStatusTimer()
+        probeInstrumentStatus()
         refreshNetworkAddresses()
         refreshHomeUI()
         guard running else {
@@ -3175,6 +3237,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     @objc private func backgrounded() {
         instrumentAutoStartGeneration = UUID()
         instrumentAutoStartTimer?.invalidate(); instrumentAutoStartTimer = nil
+        instrumentStatusGeneration = UUID()
+        instrumentStatusTimer?.invalidate(); instrumentStatusTimer = nil
+        instrumentStatusProbing = false
         updateCheckTask?.cancel()
         receiverBrowser.stop()
         guard running else { return }
