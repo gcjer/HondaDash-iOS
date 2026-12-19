@@ -58,7 +58,10 @@ final class VehicleCatalogCell: UITableViewCell {
         nameLabel.text = model.name
         var parts: [String] = []
         if let code = model.code, !code.isEmpty, code != model.name { parts.append(code) }
-        if let category = model.category, !category.isEmpty { parts.append(category) }
+        let category = model.displayGroup
+        if !category.isEmpty { parts.append(category) }
+        let colorCount = model.catalogColors.count
+        if colorCount > 1 { parts.append(CWL("{1} 种颜色", [String(colorCount)])) }
         if let status = model.status, !status.isEmpty { parts.append(status) }
         detailLabel.text = parts.joined(separator: " · ")
         checkView.image = selected ? UIImage(systemName: "checkmark.circle.fill") : nil
@@ -73,7 +76,7 @@ final class VehicleCatalogCell: UITableViewCell {
 }
 
 final class VehicleCatalogViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UISearchResultsUpdating {
-    var onSelect: ((VehicleCatalogBrand, VehicleCatalogModel) -> Void)?
+    var onSelect: ((VehicleCatalogBrand, VehicleCatalogModel, VehicleCatalogColor) -> Void)?
     private let selectedBrandId: String?
     private let selectedModelId: String?
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
@@ -83,14 +86,14 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
     private let statusLabel = UILabel()
     private let headerContainer = UIView()
     private var snapshot: VehicleCatalogSnapshot?
-    private var sections: [(brand: VehicleCatalogBrand, models: [VehicleCatalogModel])] = []
+    private var sections: [(brand: VehicleCatalogBrand, group: String, models: [VehicleCatalogModel])] = []
     private var imageCache: [String: UIImage] = [:]
     private var loadingImages = Set<String>()
     private var loadTask: Task<Void, Never>?
     private var searchText = ""
     private var brandFilterIndex = 0
 
-    init(selectedBrandId: String?, selectedModelId: String?, onSelect: @escaping (VehicleCatalogBrand, VehicleCatalogModel) -> Void) {
+    init(selectedBrandId: String?, selectedModelId: String?, onSelect: @escaping (VehicleCatalogBrand, VehicleCatalogModel, VehicleCatalogColor) -> Void) {
         self.selectedBrandId = selectedBrandId
         self.selectedModelId = selectedModelId
         self.onSelect = onSelect
@@ -234,17 +237,31 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
     private func rebuildSections() {
         guard let snapshot else { sections = []; return }
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        sections = snapshot.brands.compactMap { brand in
+        let order = [CWL("踏板"), CWL("跨骑"), CWL("弯梁"), CWL("电动"), CWL("公务"), CWL("联名/其他"), CWL("其他")]
+        var result: [(brand: VehicleCatalogBrand, group: String, models: [VehicleCatalogModel])] = []
+        for brand in snapshot.brands {
             if brandFilterIndex > 0, snapshot.brands.indices.contains(brandFilterIndex - 1),
-               snapshot.brands[brandFilterIndex - 1].id != brand.id { return nil }
+               snapshot.brands[brandFilterIndex - 1].id != brand.id { continue }
             let models = brand.models.filter { model in
                 guard !query.isEmpty else { return true }
                 return model.name.lowercased().contains(query)
                     || (model.code ?? "").lowercased().contains(query)
+                    || model.displayGroup.lowercased().contains(query)
                     || (model.category ?? "").lowercased().contains(query)
             }
-            return models.isEmpty ? nil : (brand, models)
+            let grouped = Dictionary(grouping: models, by: \.displayGroup)
+            let keys = grouped.keys.sorted { a, b in
+                let ia = order.firstIndex(of: a) ?? order.count
+                let ib = order.firstIndex(of: b) ?? order.count
+                return ia == ib ? a < b : ia < ib
+            }
+            for key in keys {
+                if let items = grouped[key], !items.isEmpty {
+                    result.append((brand: brand, group: key, models: items))
+                }
+            }
         }
+        sections = result
     }
 
     func updateSearchResults(for searchController: UISearchController) {
@@ -260,7 +277,7 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        "\(sections[section].brand.name)（\(sections[section].models.count)）"
+        "\(sections[section].brand.name) · \(sections[section].group)（\(sections[section].models.count)）"
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -297,7 +314,27 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
         tableView.deselectRow(at: indexPath, animated: true)
         let brand = sections[indexPath.section].brand
         let model = sections[indexPath.section].models[indexPath.row]
-        onSelect?(brand, model)
+        let colors = model.catalogColors
+        if colors.count <= 1 {
+            choose(brand: brand, model: model, color: colors.first ?? VehicleCatalogColor(name: model.color ?? CWL("默认配色"), image: model.image, sourceImageUrl: model.sourceImageUrl))
+            return
+        }
+        let alert = UIAlertController(title: CWL("选择颜色"), message: model.name, preferredStyle: .actionSheet)
+        for color in colors {
+            alert.addAction(UIAlertAction(title: color.name, style: .default) { [weak self] _ in
+                self?.choose(brand: brand, model: model, color: color)
+            })
+        }
+        alert.addAction(UIAlertAction(title: CWL("取消"), style: .cancel))
+        if let pop = alert.popoverPresentationController {
+            pop.sourceView = tableView
+            pop.sourceRect = tableView.rectForRow(at: indexPath)
+        }
+        present(alert, animated: true)
+    }
+
+    private func choose(brand: VehicleCatalogBrand, model: VehicleCatalogModel, color: VehicleCatalogColor) {
+        onSelect?(brand, model, color)
         navigationController?.popViewController(animated: true)
     }
 }

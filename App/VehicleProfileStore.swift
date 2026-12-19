@@ -12,6 +12,7 @@ struct DashboardCatalogSelection: Equatable {
     let brandName: String
     let modelId: String
     let modelName: String
+    let colorName: String
     let imagePath: String
 }
 
@@ -27,6 +28,7 @@ enum VehicleProfileStore {
     private static let catalogBrandNameKey = "dashboardCatalogBrandName"
     private static let catalogModelIdKey = "dashboardCatalogModelId"
     private static let catalogModelNameKey = "dashboardCatalogModelName"
+    private static let catalogColorNameKey = "dashboardCatalogColorName"
     private static let catalogImagePathKey = "dashboardCatalogImagePath"
 
     private static let defaultLogo: UIImage? = {
@@ -63,7 +65,8 @@ enum VehicleProfileStore {
     static func reset() {
         let store = UserDefaults.standard
         [brandKey, modelKey, colorKey, yearKey, imageKey,
-         catalogBrandIdKey, catalogBrandNameKey, catalogModelIdKey, catalogModelNameKey, catalogImagePathKey]
+         catalogBrandIdKey, catalogBrandNameKey, catalogModelIdKey, catalogModelNameKey,
+         catalogColorNameKey, catalogImagePathKey]
             .forEach { store.removeObject(forKey: $0) }
     }
 
@@ -109,29 +112,32 @@ enum VehicleProfileStore {
             brandName: store.string(forKey: catalogBrandNameKey) ?? "",
             modelId: modelId,
             modelName: store.string(forKey: catalogModelNameKey) ?? "",
+            colorName: store.string(forKey: catalogColorNameKey) ?? "",
             imagePath: imagePath
         )
     }
 
-    static func saveCatalogSelection(brand: VehicleCatalogBrand, model: VehicleCatalogModel) {
+    static func saveCatalogSelection(brand: VehicleCatalogBrand, model: VehicleCatalogModel, color: VehicleCatalogColor) {
         let store = UserDefaults.standard
         store.set(brand.id, forKey: catalogBrandIdKey)
         store.set(brand.name, forKey: catalogBrandNameKey)
         store.set(model.id, forKey: catalogModelIdKey)
         store.set(model.name, forKey: catalogModelNameKey)
-        store.set(model.image, forKey: catalogImagePathKey)
+        store.set(color.name, forKey: catalogColorNameKey)
+        store.set(color.image, forKey: catalogImagePathKey)
         store.removeObject(forKey: imageKey)
         var profile = self.profile(defaults: DashboardVehicleProfile(brand: brand.name, model: model.name, color: "星夜黑", year: "2026"))
         profile.brand = brand.name
         profile.model = model.name
-        if let color = model.color, !color.isEmpty { profile.color = color }
+        if !color.name.isEmpty { profile.color = color.name }
         if let year = yearFrom(name: model.name) { profile.year = year }
         save(profile)
     }
 
     static func clearCatalogSelection() {
         let store = UserDefaults.standard
-        [catalogBrandIdKey, catalogBrandNameKey, catalogModelIdKey, catalogModelNameKey, catalogImagePathKey]
+        [catalogBrandIdKey, catalogBrandNameKey, catalogModelIdKey, catalogModelNameKey,
+         catalogColorNameKey, catalogImagePathKey]
             .forEach { store.removeObject(forKey: $0) }
     }
 
@@ -143,7 +149,8 @@ enum VehicleProfileStore {
     static var imageSourceDescription: String {
         if let selection = catalogSelection {
             let brand = selection.brandName.isEmpty ? "" : selection.brandName + " "
-            return CWL("官方车型库 · {1}", [brand + selection.modelName])
+            let color = selection.colorName.isEmpty ? "" : " · " + selection.colorName
+            return CWL("官方车型库 · {1}", [brand + selection.modelName + color])
         }
         if customImage != nil { return CWL("相册自定义图片") }
         return CWL("默认 Honda 标志")

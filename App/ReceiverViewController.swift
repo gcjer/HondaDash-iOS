@@ -3916,12 +3916,12 @@ extension ReceiverViewController {
         let controller = VehicleCatalogViewController(
             selectedBrandId: selection?.brandId,
             selectedModelId: selection?.modelId
-        ) { [weak self] brand, model in
+        ) { [weak self] brand, model, color in
             guard let self else { return }
-            VehicleProfileStore.saveCatalogSelection(brand: brand, model: model)
+            VehicleProfileStore.saveCatalogSelection(brand: brand, model: model, color: color)
             self.refreshHomeUI()
             self.reloadVisibleSettings()
-            let path = model.image
+            let path = color.image
             Task { [weak self] in
                 let image = await VehicleCatalogService.downloadImage(relativePath: path)
                 await MainActor.run {

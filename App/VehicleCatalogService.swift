@@ -17,16 +17,40 @@ struct VehicleCatalogBrandInfo: Codable, Equatable {
     let name: String
 }
 
+struct VehicleCatalogColor: Codable, Equatable {
+    let name: String
+    let image: String
+    let sourceImageUrl: String?
+}
+
 struct VehicleCatalogModel: Codable, Equatable {
     let id: String
     let name: String
     let code: String?
     let category: String?
+    let group: String?
     let image: String
     let pageUrl: String?
     let sourceImageUrl: String?
     let status: String?
     let color: String?
+    let colors: [VehicleCatalogColor]?
+
+    var catalogColors: [VehicleCatalogColor] {
+        if let colors, !colors.isEmpty { return colors }
+        return [VehicleCatalogColor(name: color ?? CWL("默认配色"), image: image, sourceImageUrl: sourceImageUrl)]
+    }
+
+    var displayGroup: String {
+        let value = group?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !value.isEmpty { return value }
+        let category = category?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if category.contains("踏板") { return "踏板" }
+        if category.contains("跨骑") || category.contains("骑式") { return "跨骑" }
+        if category.contains("弯梁") { return "弯梁" }
+        if category.contains("电动") { return "电动" }
+        return category.isEmpty ? CWL("其他") : category
+    }
 }
 
 struct VehicleCatalogBrandFile: Codable {

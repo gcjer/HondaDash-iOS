@@ -9,585 +9,2035 @@
       "name": "NWF150 一人之下联名版",
       "code": "WH150T-6",
       "category": "燃油车/限量IP联名车",
-      "image": "images/wuyang-honda/nwf150_yirenzhixia.png",
+      "group": "联名/其他",
+      "image": "images/wuyang-honda/nwf150_yirenzhixia_d41d8cd9_bb0a6ef10e.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/iplmc/detail-1792.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202607(2)/910/1783648867823261.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202607(2)/910/1783648867823261.png",
+      "color": "联名贴花",
+      "colors": [
+        {
+          "name": "联名贴花",
+          "image": "images/wuyang-honda/nwf150_yirenzhixia_d41d8cd9_bb0a6ef10e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202607(2)/910/1783648867823261.png"
+        }
+      ]
     },
     {
       "id": "nwf125_yirenzhixia",
       "name": "NWF125 一人之下联名版",
       "code": "WH125T-12G",
       "category": "燃油车/限量IP联名车",
-      "image": "images/wuyang-honda/nwf125_yirenzhixia.png",
+      "group": "联名/其他",
+      "image": "images/wuyang-honda/nwf125_yirenzhixia_d41d8cd9_defa9860ed.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/iplmc/detail-1791.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202607(2)/910/1783647418022312.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202607(2)/910/1783647418022312.png",
+      "color": "联名贴花",
+      "colors": [
+        {
+          "name": "联名贴花",
+          "image": "images/wuyang-honda/nwf125_yirenzhixia_d41d8cd9_defa9860ed.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202607(2)/910/1783647418022312.png"
+        }
+      ]
     },
     {
       "id": "pcx",
       "name": "PCX",
       "code": "WH150T-3",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/pcx.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/pcx_1_e1a3651f88.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1551.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1740736137234505.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1740736137234505.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/pcx_1_e1a3651f88.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1740736137234505.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/pcx_2_2ffedee666.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1740736144360640.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/pcx_3_4609bf093c.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1740820614578808.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/pcx_4_e0b28d4b77.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1740969214314208.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/pcx_5_fbb7b1b976.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1740820805303715.png"
+        }
+      ]
     },
     {
       "id": "nws150",
       "name": "NWS150",
       "code": "NWS150",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nws150.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nws150_d41d8cd9_ef3f2cdc93.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1871.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106422858830.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106422858830.png",
+      "color": "流光红",
+      "colors": [
+        {
+          "name": "流光红",
+          "image": "images/wuyang-honda/nws150_d41d8cd9_ef3f2cdc93.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106422858830.png"
+        },
+        {
+          "name": "魅力黑",
+          "image": "images/wuyang-honda/nws150_d41d8cd9_6766790916.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106432653093.png"
+        },
+        {
+          "name": "机械银",
+          "image": "images/wuyang-honda/nws150_d41d8cd9_991cd03cb6.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106443617816.png"
+        },
+        {
+          "name": "奶杏白",
+          "image": "images/wuyang-honda/nws150_d41d8cd9_2ea98c2256.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106451296535.png"
+        },
+        {
+          "name": "青岩灰",
+          "image": "images/wuyang-honda/nws150_d41d8cd9_e09997b2e5.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106457684864.png"
+        },
+        {
+          "name": "星月白",
+          "image": "images/wuyang-honda/nws150_d41d8cd9_095a8157fb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796106464679845.png"
+        }
+      ]
     },
     {
       "id": "nwf150",
       "name": "NWF 150",
       "code": "WH150T-6_6A_6B",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwf150.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwf150_d41d8cd9_fdd91f9fa3.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1711.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1796889392626605.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1796889392626605.png",
+      "color": "莫兰迪蓝",
+      "colors": [
+        {
+          "name": "莫兰迪蓝",
+          "image": "images/wuyang-honda/nwf150_d41d8cd9_fdd91f9fa3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1796889392626605.png"
+        },
+        {
+          "name": "奶杏白",
+          "image": "images/wuyang-honda/nwf150_d41d8cd9_45dd3de3dd.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1796889399824613.png"
+        },
+        {
+          "name": "幻彩白",
+          "image": "images/wuyang-honda/nwf150_d41d8cd9_4792c0bc33.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1769053672499235.png"
+        },
+        {
+          "name": "珍珠黑",
+          "image": "images/wuyang-honda/nwf150_d41d8cd9_ebd75030df.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1769062125080985.png"
+        },
+        {
+          "name": "森澜绿",
+          "image": "images/wuyang-honda/nwf150_d41d8cd9_f1fb380ab6.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1769501956143518.png"
+        },
+        {
+          "name": "星耀紫",
+          "image": "images/wuyang-honda/nwf150_d41d8cd9_19341b3452.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1769062138045899.png"
+        },
+        {
+          "name": "炫银灰",
+          "image": "images/wuyang-honda/nwf150_d41d8cd9_1687be5deb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1769062143673459.png"
+        }
+      ]
     },
     {
       "id": "nwz150",
       "name": "NWZ150",
       "code": "WH150T-7_7A_7B",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwz150.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwz150_d41d8cd9_d9a1aea24a.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1851.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1789981171476041.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1789981171476041.png",
+      "color": "魅力黑",
+      "colors": [
+        {
+          "name": "魅力黑",
+          "image": "images/wuyang-honda/nwz150_d41d8cd9_d9a1aea24a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1789981171476041.png"
+        },
+        {
+          "name": "幻彩白",
+          "image": "images/wuyang-honda/nwz150_d41d8cd9_153acfbaa8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1789981176695090.png"
+        },
+        {
+          "name": "机械银",
+          "image": "images/wuyang-honda/nwz150_d41d8cd9_93e4bd3d89.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1789981183226097.png"
+        },
+        {
+          "name": "金砂绿",
+          "image": "images/wuyang-honda/nwz150_d41d8cd9_873fab50f3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1789981188335518.png"
+        },
+        {
+          "name": "青岩灰",
+          "image": "images/wuyang-honda/nwz150_d41d8cd9_c4c2b50b36.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1792143831444222.png"
+        }
+      ]
     },
     {
       "id": "nwt150_2026",
       "name": "26款NWT150",
       "code": "WH150T-10_10A_10B_10C",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwt150_2026.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwt150_2026_d41d8cd9_63e576e545.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1832.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785742966207473.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785742966207473.png",
+      "color": "星芒银",
+      "colors": [
+        {
+          "name": "星芒银",
+          "image": "images/wuyang-honda/nwt150_2026_d41d8cd9_63e576e545.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785742966207473.png"
+        },
+        {
+          "name": "星月白",
+          "image": "images/wuyang-honda/nwt150_2026_d41d8cd9_5ab9aabd26.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785742975735100.png"
+        },
+        {
+          "name": "魅力黑",
+          "image": "images/wuyang-honda/nwt150_2026_d41d8cd9_90d908d952.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785742982875878.png"
+        },
+        {
+          "name": "机械银",
+          "image": "images/wuyang-honda/nwt150_2026_d41d8cd9_04ae542226.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785742992797122.png"
+        },
+        {
+          "name": "青岩灰",
+          "image": "images/wuyang-honda/nwt150_2026_d41d8cd9_3e199271b0.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785743000766540.png"
+        }
+      ]
     },
     {
       "id": "nwg150",
       "name": "NWG150",
       "code": "WH150T-8_8A",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwg150.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwg150_d41d8cd9_3dfea2532a.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1731.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773817585459110.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773817585459110.png",
+      "color": "金砂绿",
+      "colors": [
+        {
+          "name": "金砂绿",
+          "image": "images/wuyang-honda/nwg150_d41d8cd9_3dfea2532a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773817585459110.png"
+        },
+        {
+          "name": "海湾蓝",
+          "image": "images/wuyang-honda/nwg150_d41d8cd9_2336c8e338.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773817643584754.png"
+        },
+        {
+          "name": "星月白",
+          "image": "images/wuyang-honda/nwg150_d41d8cd9_0a339e858b.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773817608881155.png"
+        },
+        {
+          "name": "爵士银",
+          "image": "images/wuyang-honda/nwg150_d41d8cd9_7a40b3dbe5.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773817809002352.png"
+        },
+        {
+          "name": "极道黑",
+          "image": "images/wuyang-honda/nwg150_d41d8cd9_1ffd594da8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773970659508588.png"
+        }
+      ]
     },
     {
       "id": "nwt125",
       "name": "NWT125",
       "code": "WH125T-12N_12P",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwt125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwt125_d41d8cd9_f3a2bd4699.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1831.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785595695135747.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785595695135747.png",
+      "color": "机械银",
+      "colors": [
+        {
+          "name": "机械银",
+          "image": "images/wuyang-honda/nwt125_d41d8cd9_f3a2bd4699.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785595695135747.png"
+        },
+        {
+          "name": "星月白",
+          "image": "images/wuyang-honda/nwt125_d41d8cd9_65d40f50fa.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785595701161163.png"
+        },
+        {
+          "name": "魅力黑",
+          "image": "images/wuyang-honda/nwt125_d41d8cd9_e5a238c08a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785595708927611.png"
+        },
+        {
+          "name": "牛油果绿",
+          "image": "images/wuyang-honda/nwt125_d41d8cd9_71cc4d3486.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785595715208730.png"
+        },
+        {
+          "name": "瀚海蓝",
+          "image": "images/wuyang-honda/nwt125_d41d8cd9_a6e11cc9c4.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785595720521180.png"
+        }
+      ]
     },
     {
       "id": "scr125_2026",
       "name": "2026款SCR125",
       "code": "WH125T-16_16A",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/scr125_2026.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/scr125_2026_d41d8cd9_b545dcaac2.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1833.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785824376643728.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785824376643728.png",
+      "color": "数码银",
+      "colors": [
+        {
+          "name": "数码银",
+          "image": "images/wuyang-honda/scr125_2026_d41d8cd9_b545dcaac2.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785824376643728.png"
+        },
+        {
+          "name": "枣红",
+          "image": "images/wuyang-honda/scr125_2026_d41d8cd9_d76d516dd9.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785824382355111.png"
+        },
+        {
+          "name": "峡湾蓝",
+          "image": "images/wuyang-honda/scr125_2026_d41d8cd9_e6bb2be411.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785824387649275.png"
+        },
+        {
+          "name": "夜空灰",
+          "image": "images/wuyang-honda/scr125_2026_d41d8cd9_a7c288c5ca.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785824393666879.png"
+        },
+        {
+          "name": "珍珠白",
+          "image": "images/wuyang-honda/scr125_2026_d41d8cd9_2fc4947482.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1785824399201475.png"
+        }
+      ]
     },
     {
       "id": "hooride",
       "name": "HooRide",
       "code": "WH125T-15_15A",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/hooride.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/hooride_d41d8cd9_b1c7b27ad1.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1733.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773830353958246.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773830353958246.png",
+      "color": "金砂绿(特别色)",
+      "colors": [
+        {
+          "name": "金砂绿(特别色)",
+          "image": "images/wuyang-honda/hooride_d41d8cd9_b1c7b27ad1.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773830353958246.png"
+        },
+        {
+          "name": "幻彩白",
+          "image": "images/wuyang-honda/hooride_d41d8cd9_d0d0b7ea26.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773830405208040.png"
+        },
+        {
+          "name": "极道黑",
+          "image": "images/wuyang-honda/hooride_d41d8cd9_8db38cfc22.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773830414517292.png"
+        },
+        {
+          "name": "砂岩灰",
+          "image": "images/wuyang-honda/hooride_d41d8cd9_e152d5fb48.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773830425074001.png"
+        }
+      ]
     },
     {
       "id": "nwf125_2025",
       "name": "2025款 NWF125",
       "code": "WH125T-12G_12H_12J",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwf125_2025.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwf125_2025_d41d8cd9_3033d106e3.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1611.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1760020155778746.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1760020155778746.png",
+      "color": "海湾蓝",
+      "colors": [
+        {
+          "name": "海湾蓝",
+          "image": "images/wuyang-honda/nwf125_2025_d41d8cd9_3033d106e3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1760020155778746.png"
+        },
+        {
+          "name": "珠光黑",
+          "image": "images/wuyang-honda/nwf125_2025_d41d8cd9_49b60adc4e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1751515678350255.png"
+        },
+        {
+          "name": "牛油果绿",
+          "image": "images/wuyang-honda/nwf125_2025_d41d8cd9_02b35c0fb6.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1751515682444855.png"
+        },
+        {
+          "name": "奶杏白",
+          "image": "images/wuyang-honda/nwf125_2025_d41d8cd9_86bd3c3ee2.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1751515687178939.png"
+        },
+        {
+          "name": "星月白",
+          "image": "images/wuyang-honda/nwf125_2025_d41d8cd9_e652946cc1.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1751515693256488.png"
+        }
+      ]
     },
     {
       "id": "nwm125",
       "name": "NWM125",
       "code": "WH125T-12L_12M",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwm125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwm125_1_1ce93845f3.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1571.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1747286665542055.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1747286665542055.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/nwm125_1_1ce93845f3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1747286665542055.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/nwm125_2_49915c05e8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1747286689667360.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/nwm125_3_bef23d3d73.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1747286695011743.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/nwm125_4_5ff1d81b31.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1747286699824751.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/nwm125_5_186939f462.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1747286704652762.png"
+        }
+      ]
     },
     {
       "id": "nwx125",
       "name": "NWX125",
       "code": "WH125T-12C_12D",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nwx125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nwx125_1_48d47877b8.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1493.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726233677198777.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726233677198777.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/nwx125_1_48d47877b8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726233677198777.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/nwx125_2_442a6338f0.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726233682464951.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/nwx125_3_6ac8a37b4c.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726233687042819.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/nwx125_4_dfbd37df93.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726233691558001.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/nwx125_5_d10a0e3487.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726233696652046.png"
+        }
+      ]
     },
     {
       "id": "spacy125",
       "name": "Spacy125",
       "code": "WH125T-12E_F",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/spacy125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/spacy125_1_c3cafb65c7.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1492.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204206246669.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204206246669.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/spacy125_1_c3cafb65c7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204206246669.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/spacy125_2_b8c8a28288.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204259261447.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/spacy125_3_b2dace8135.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204277964943.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/spacy125_4_8a04747900.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204674065160.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/spacy125_5_f4f5af37f5.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204295918582.png"
+        },
+        {
+          "name": "配色 6",
+          "image": "images/wuyang-honda/spacy125_6_5c2936c33b.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726204302463506.png"
+        }
+      ]
     },
     {
       "id": "npf125",
       "name": "NPF125",
       "code": "WH125T-13_13A",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/npf125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/npf125_1_09964c00a4.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1495.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726296972528928.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1744984968593047.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/npf125_1_09964c00a4.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1744984968593047.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/npf125_2_62976648be.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726296972528928.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/npf125_3_b64753db13.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726296978356637.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/npf125_4_a323972be7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726296991950429.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/npf125_5_7a8e1d82ef.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726296998137532.png"
+        },
+        {
+          "name": "配色 6",
+          "image": "images/wuyang-honda/npf125_6_3f3fb3f4e7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1726297002606326.png"
+        }
+      ]
     },
     {
       "id": "ld125",
       "name": "LD125",
       "code": "WH125T-12",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/ld125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/ld125_1_25193199b4.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1473.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1720077036931441.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1720077036931441.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/ld125_1_25193199b4.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1720077036931441.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/ld125_2_70ad1566b5.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1719999279110690.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/ld125_3_b609ef7c21.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1719999285563429.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/ld125_4_1bc9393020.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1719999291110183.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/ld125_5_629cb30db9.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1719999296157570.png"
+        }
+      ]
     },
     {
       "id": "nb-x125",
       "name": "NB-X125",
       "code": "WH125T-10A_10C",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nb-x125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nb-x125_1_bde9539184.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1373.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686985330049945.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686985330049945.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/nb-x125_1_bde9539184.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686985330049945.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/nb-x125_2_9db0e35166.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686985335578095.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/nb-x125_3_cf7f175cd3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686985341247366.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/nb-x125_4_e78d51dbc7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686985346635899.png"
+        }
+      ]
     },
     {
       "id": "lead",
       "name": "LEAD",
       "code": "LEAD",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/lead.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/lead_1_4a46bd98a3.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1251.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1663137857144853.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1663137857144853.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/lead_1_4a46bd98a3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1663137857144853.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/lead_2_d1a0a68c59.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1663137896416064.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/lead_3_34faec8026.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1663143139132153.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/lead_4_5999fa4f04.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1663143158007016.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/lead_5_d631a3d449.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1663143295139258.png"
+        }
+      ]
     },
     {
       "id": "ncr125",
       "name": "NEW NCR125",
       "code": "WH125T-9E_9G",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/ncr125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/ncr125_1_8e0dd5a8fe.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1413.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1700447495233391.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1700447495233391.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/ncr125_1_8e0dd5a8fe.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1700447495233391.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/ncr125_2_215b5e9637.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1700447500140141.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/ncr125_3_59ddc15366.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1700447505077336.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/ncr125_4_58a743cbc9.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1700447517749427.png"
+        }
+      ]
     },
     {
       "id": "nx125",
       "name": "New NX125",
       "code": "WH125T-9D",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/nx125.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/nx125_1_2402c5d50c.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1170.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651116972808014.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651116972808014.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/nx125_1_2402c5d50c.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651116972808014.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/nx125_2_53b3125c7a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651116978151689.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/nx125_3_e0efdd0b96.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651116995237918.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/nx125_4_29f7b3dd6d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651116985398484.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/nx125_5_f446c9b4ce.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651126490692493.png"
+        },
+        {
+          "name": "配色 6",
+          "image": "images/wuyang-honda/nx125_6_516e8106a1.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1651126277715213.png"
+        }
+      ]
     },
     {
       "id": "scr125_xisha",
       "name": "SCR125 喜鲨",
       "code": "WH125T-10",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/scr125_xisha.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/scr125_xisha_1_2a354a56be.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1230.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1658989985181285.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1658989985181285.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/scr125_xisha_1_2a354a56be.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1658989985181285.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/scr125_xisha_2_a14e8dfb5e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1658990030192981.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/scr125_xisha_3_5ab6922d0f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1658990051005692.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/scr125_xisha_4_ef42e591cb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1658990069005153.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/scr125_xisha_5_d7321ba728.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1658989960138176.png"
+        }
+      ]
     },
     {
       "id": "spacy_ruiyu110",
       "name": "Spacy睿御110",
       "code": "WH110T-9E",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/spacy_ruiyu110.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/spacy_ruiyu110_1_d7fe97fb67.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1691.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1763020356796516.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1763020356796516.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/spacy_ruiyu110_1_d7fe97fb67.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1763020356796516.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/spacy_ruiyu110_2_956a520682.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1763020363921476.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/spacy_ruiyu110_3_2669893a37.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1763020369593275.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/spacy_ruiyu110_4_c6aab278ba.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1763037960455918.png"
+        }
+      ]
     },
     {
       "id": "spacy110_youku",
       "name": "新优酷Spacy110+",
       "code": "Spacy110+",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/spacy110_youku.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/spacy110_youku_1_270be44b6d.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1451.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1713260059732770.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1713260059732770.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/spacy110_youku_1_270be44b6d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1713260059732770.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/spacy110_youku_2_d9cdde4ac7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1713260100748349.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/spacy110_youku_3_081a2c9256.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1713260127357715.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/spacy110_youku_4_a83021be3a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1713260143545966.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/spacy110_youku_5_08de5c215a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1713260202795214.png"
+        }
+      ]
     },
     {
       "id": "scr110_jiayu",
       "name": "SCR110佳御",
       "code": "WH110T-8",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/scr110_jiayu.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/scr110_jiayu_1_71cd9564d5.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-992.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1624076521013699.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1624076521013699.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/scr110_jiayu_1_71cd9564d5.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1624076521013699.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/scr110_jiayu_2_b0e1294c77.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1624076511840390.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/scr110_jiayu_3_0ec73585ab.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1624076526903658.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/scr110_jiayu_4_8a6e9fe86b.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1624122173421405.png"
+        }
+      ]
     },
     {
       "id": "scr110_xiyue",
       "name": "SCR110喜悦",
       "code": "WH110T-9C",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/scr110_xiyue.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/scr110_xiyue_1_4af4922234.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-661.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589744003924800.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589744003924800.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/scr110_xiyue_1_4af4922234.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589744003924800.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/scr110_xiyue_2_5c0bad7761.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589744010877725.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/scr110_xiyue_3_2843a59793.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589744017064618.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/scr110_xiyue_1_4af4922234.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589744003924800.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/scr110_xiyue_1_4af4922234.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589744003924800.png"
+        }
+      ]
     },
     {
       "id": "tapas_tapa",
       "name": "NEW Tapas塔帕",
       "code": "WH100T-5B",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/tapas_tapa.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/tapas_tapa_1_d872bd10a1.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-1411.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1698978531642217.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1698978531642217.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/tapas_tapa_1_d872bd10a1.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1698978531642217.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/tapas_tapa_2_734e3cbccf.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1698978537798335.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/tapas_tapa_3_3a31fc02ce.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1698978542455265.png"
+        }
+      ]
     },
     {
       "id": "xiyun",
       "name": "喜蕴",
       "code": "WH100T-6",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/xiyun.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/xiyun_1_a8fc036bfb.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-721.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589646659632243.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589646659632243.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/xiyun_1_a8fc036bfb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589646659632243.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/xiyun_1_a8fc036bfb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589646659632243.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/xiyun_1_a8fc036bfb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589646659632243.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/xiyun_1_a8fc036bfb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589646659632243.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/xiyun_1_a8fc036bfb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589646659632243.png"
+        }
+      ]
     },
     {
       "id": "scr100_xiyue",
       "name": "SCR100喜悦",
       "code": "WH100T-3",
       "category": "燃油车/踏板车",
-      "image": "images/wuyang-honda/scr100_xiyue.png",
+      "group": "踏板",
+      "image": "images/wuyang-honda/scr100_xiyue_1_ec5fa7cc8b.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/tbj/detail-501.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959544914154.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959544914154.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/scr100_xiyue_1_ec5fa7cc8b.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959544914154.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/scr100_xiyue_2_7a8808bfc0.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959550460994.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/scr100_xiyue_3_6ffaa4747f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959555844990.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/scr100_xiyue_4_b1e116303f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959561210258.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/scr100_xiyue_5_dbcc7c43ed.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959567073625.png"
+        },
+        {
+          "name": "配色 6",
+          "image": "images/wuyang-honda/scr100_xiyue_6_b83319a603.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959572630932.png"
+        },
+        {
+          "name": "配色 7",
+          "image": "images/wuyang-honda/scr100_xiyue_7_d93c341343.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/47/1589959578122001.png"
+        }
+      ]
     },
     {
       "id": "nsp",
       "name": "NSP",
       "code": "NSP",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/nsp.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/nsp_1_b6182bdfa3.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1476.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1719475321339048.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1719475321339048.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/nsp_1_b6182bdfa3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1719475321339048.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/nsp_2_c0a131ac36.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1719475373010588.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/nsp_3_c5a3c85452.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1719475381542857.png"
+        }
+      ]
     },
     {
       "id": "cb190x",
       "name": "NEW CB190X",
       "code": "WH175-5_5A",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/cb190x.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/cb190x_1_b21ef72d2a.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1353.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681785197156410.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681786570042761.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/cb190x_1_b21ef72d2a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681786570042761.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/cb190x_2_7c86606ab6.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681786574964575.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/cb190x_3_0a3532f06f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681786579886552.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/cb190x_4_a0cc676af8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681785197156410.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/cb190x_5_a0189e28bb.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681785201372134.png"
+        },
+        {
+          "name": "配色 6",
+          "image": "images/wuyang-honda/cb190x_6_cdb376bc46.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681785207041063.png"
+        }
+      ]
     },
     {
       "id": "cb190ss",
       "name": "NEW CB190SS",
       "code": "CB190SS",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/cb190ss.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/cb190ss_1_2d8755f0d6.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1352.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1631167531282527.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681786220286438.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/cb190ss_1_2d8755f0d6.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681786220286438.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/cb190ss_2_0023b6d361.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1681786557308149.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/cb190ss_3_f2ec763905.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1631167531282527.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/cb190ss_4_2a2c56464d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1631167731110143.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/cb190ss_5_7f2ad36a61.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1631167737548226.png"
+        },
+        {
+          "name": "配色 6",
+          "image": "images/wuyang-honda/cb190ss_6_ce0c939bc3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1631167745782844.png"
+        }
+      ]
     },
     {
       "id": "wh150-c",
       "name": "WH150-C",
       "code": "WH150-C",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/wh150-c.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/wh150-c_d41d8cd9_3a0dbb66b8.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1872.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796561247133602.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796561247133602.png",
+      "color": "透明红",
+      "colors": [
+        {
+          "name": "透明红",
+          "image": "images/wuyang-honda/wh150-c_d41d8cd9_3a0dbb66b8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796561247133602.png"
+        },
+        {
+          "name": "幻影黑",
+          "image": "images/wuyang-honda/wh150-c_d41d8cd9_fcf86e437c.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796561253623420.png"
+        },
+        {
+          "name": "装甲灰",
+          "image": "images/wuyang-honda/wh150-c_d41d8cd9_9e3dca058e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1796561261209115.png"
+        }
+      ]
     },
     {
       "id": "cgx150_2025",
       "name": "2025款 CGX150",
       "code": "WH150-10_10A_10B",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/cgx150_2025.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/cgx150_2025_1_5f6d39ea9d.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1651.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1756805754526463.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1756805754526463.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/cgx150_2025_1_5f6d39ea9d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1756805754526463.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/cgx150_2025_2_09991f9e57.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1756805762275097.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/cgx150_2025_3_61c17ed518.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1756805767513023.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/cgx150_2025_4_0bdbcaf344.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1756805772552663.png"
+        }
+      ]
     },
     {
       "id": "cb150s_mc",
       "name": "CB150S MC",
       "code": "WH150-11",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/cb150s_mc.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/cb150s_mc_1_de4a837e51.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1531.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1736913362079509.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1736913362079509.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/cb150s_mc_1_de4a837e51.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1736913362079509.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/cb150s_mc_2_acff01ac00.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1736913367110651.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/cb150s_mc_3_e3fb776b59.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1736913373220192.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/cb150s_mc_4_2d842fda16.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1736913378673491.png"
+        }
+      ]
     },
     {
       "id": "rr150_huanying",
       "name": "RR150 幻影",
       "code": "WH150-5",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/rr150_huanying.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/rr150_huanying_1_97aac54973.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-481.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589445780628469.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589445780628469.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/rr150_huanying_1_97aac54973.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589445780628469.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/rr150_huanying_2_86de972daa.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589445787256034.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/rr150_huanying_2_86de972daa.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589445787256034.png"
+        }
+      ]
     },
     {
       "id": "shuaiying150s",
       "name": "帅影150S",
       "code": "WH150-7A",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/shuaiying150s.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/shuaiying150s_1_0fe2f35d84.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1070.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1646568334007780.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1646568334007780.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/shuaiying150s_1_0fe2f35d84.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1646568334007780.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/shuaiying150s_2_7b1dd612f4.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1646568348960034.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/shuaiying150s_3_05a01f22cf.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1646568364116794.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/shuaiying150s_4_6825008e9e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1646568385460967.png"
+        },
+        {
+          "name": "配色 5",
+          "image": "images/wuyang-honda/shuaiying150s_5_a34e9f2a65.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1646568393585464.png"
+        }
+      ]
     },
     {
       "id": "cb150s_xiongshuai",
       "name": "CB150S雄帅",
       "code": "WH150-7",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/cb150s_xiongshuai.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/cb150s_xiongshuai_1_5fdc537237.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-1090.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1647413677476368.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1647413677476368.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/cb150s_xiongshuai_1_5fdc537237.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1647413677476368.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/cb150s_xiongshuai_2_8b080ee418.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1647505443738912.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/cb150s_xiongshuai_3_6748051c96.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202106(4)/468/1647413690617747.png"
+        }
+      ]
     },
     {
       "id": "weiling_s",
       "name": "威领S",
       "code": "WH150-8",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/weiling_s.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/weiling_s_1_5335d1024f.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-821.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/root1587018026166632.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/root1587018026166632.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/weiling_s_1_5335d1024f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/root1587018026166632.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/weiling_s_2_d7d589a9fe.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/root1587018033291192.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/weiling_s_3_512604a54a.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/root1587018038793966.png"
+        }
+      ]
     },
     {
       "id": "weiling",
       "name": "威领",
       "code": "WH150-9",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/weiling.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/weiling_1_11f906354c.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-987.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1620887835891978.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1620887835891978.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/weiling_1_11f906354c.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1620887835891978.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/weiling_2_b35d3e21d7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1620887842360327.png"
+        }
+      ]
     },
     {
       "id": "lingyu",
       "name": "领御",
       "code": "WH125-20A",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/lingyu.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/lingyu_1_a56a4f817d.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-713.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589440743074017.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589440743074017.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/lingyu_1_a56a4f817d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589440743074017.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/lingyu_2_a56a4f817d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1589440721938013.png"
+        }
+      ]
     },
     {
       "id": "cg125",
       "name": "CG125",
       "code": "WH125-19A",
       "category": "燃油车/骑式车",
-      "image": "images/wuyang-honda/cg125.png",
+      "group": "跨骑",
+      "image": "images/wuyang-honda/cg125_1_0ebfd6c34e.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/qsj/detail-694.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1788849339836813.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1788849339836813.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/cg125_1_0ebfd6c34e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/46/1788849339836813.png"
+        }
+      ]
     },
     {
       "id": "kaishuo125",
       "name": "凯烁125",
       "code": "WH125-17D",
       "category": "燃油车/弯梁车",
-      "image": "images/wuyang-honda/kaishuo125.png",
+      "group": "弯梁",
+      "image": "images/wuyang-honda/kaishuo125_1_21bbe5c90e.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/wlj/detail-1631.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1753758232999780.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1753758232999780.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/kaishuo125_1_21bbe5c90e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1753758232999780.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/kaishuo125_2_8c5f6b8db5.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1753758239392398.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/kaishuo125_3_4ff67567c7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/48/1753858214699835.png"
+        }
+      ]
     },
     {
       "id": "xiaohuojian",
       "name": "小火箭",
       "code": "WH125-17B_WH125-17C",
       "category": "燃油车/弯梁车",
-      "image": "images/wuyang-honda/xiaohuojian.png",
+      "group": "弯梁",
+      "image": "images/wuyang-honda/xiaohuojian_1_391eb43699.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/wlj/detail-683.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/48/1788848706121291.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/48/1788848706121291.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/xiaohuojian_1_391eb43699.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/48/1788848706121291.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/xiaohuojian_2_f1db7d2e8e.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/48/1621243700281859.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/xiaohuojian_3_ac579082dd.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/48/1621243707203037.png"
+        }
+      ]
     },
     {
       "id": "wh1200dt-8a",
       "name": "WH1200DT-8A",
       "code": "WH1200DT-8A",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh1200dt-8a.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh1200dt-8a_1_7705a20810.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-879.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652857689265784.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652857689265784.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh1200dt-8a_1_7705a20810.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652857689265784.png"
+        }
+      ]
     },
     {
       "id": "wh175j-5",
       "name": "WH175J-5",
       "code": "WH175J-5",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh175j-5.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh175j-5_1_37e2239225.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-878.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652861270856125.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652861270856125.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh175j-5_1_37e2239225.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652861270856125.png"
+        }
+      ]
     },
     {
       "id": "wh150j-5",
       "name": "WH150J-5",
       "code": "WH150J-5",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh150j-5.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh150j-5_1_f7b84efbb1.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-871.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588238162116173.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588238162116173.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh150j-5_1_f7b84efbb1.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588238162116173.png"
+        }
+      ]
     },
     {
       "id": "wh150j-7a",
       "name": "WH150J-7A",
       "code": "WH150J-7A",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh150j-7a.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh150j-7a_1_eef4a59eab.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-875.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588141806221120.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588141806221120.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh150j-7a_1_eef4a59eab.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588141806221120.png"
+        }
+      ]
     },
     {
       "id": "wh150j-8",
       "name": "WH150J-8",
       "code": "WH150J-8",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh150j-8.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh150j-8_1_716e1a8ee1.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-991.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1622686761402113.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1622686761402113.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh150j-8_1_716e1a8ee1.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1622686761402113.png"
+        }
+      ]
     },
     {
       "id": "wh125t-9d",
       "name": "WH125T-9D",
       "code": "WH125T-9D",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh125t-9d.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh125t-9d_1_231217da80.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-869.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652864662422728.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652864662422728.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh125t-9d_1_231217da80.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652864662422728.png"
+        }
+      ]
     },
     {
       "id": "wh125j-20a",
       "name": "WH125J-20A",
       "code": "WH125J-20A",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh125j-20a.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh125j-20a_1_3255ebe230.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-865.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652862293805321.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652862293805321.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh125j-20a_1_3255ebe230.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652862293805321.png"
+        }
+      ]
     },
     {
       "id": "wh125t-10",
       "name": "WH125T-10",
       "code": "WH125T-10",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh125t-10.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh125t-10_1_e1a7a86ae4.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-867.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652863597128916.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652863597128916.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh125t-10_1_e1a7a86ae4.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1652863597128916.png"
+        }
+      ]
     },
     {
       "id": "wh125j-18",
       "name": "WH125J-18",
       "code": "WH125J-18",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh125j-18.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh125j-18_1_3fc42030b8.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-864.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588149462307083.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588149462307083.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh125j-18_1_3fc42030b8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588149462307083.png"
+        }
+      ]
     },
     {
       "id": "wh100t-3",
       "name": "WH100T-3",
       "code": "WH100T-3",
       "category": "燃油车/公务车",
-      "image": "images/wuyang-honda/wh100t-3.png",
+      "group": "公务",
+      "image": "images/wuyang-honda/wh100t-3_1_4dec8f672b.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ryj/jyj/detail-861.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588148093405201.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588148093405201.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/wh100t-3_1_4dec8f672b.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/49/1588148093405201.png"
+        }
+      ]
     },
     {
       "id": "zoomer_e_2026",
       "name": "2026款ZOOMER e:",
       "code": "TDR51Z_52Z",
       "category": "电动车/电动自行车",
-      "image": "images/wuyang-honda/zoomer_e_2026.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/zoomer_e_2026_1_cae1d96e30.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1732.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773821600469079.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773821600469079.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/zoomer_e_2026_1_cae1d96e30.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773821600469079.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/zoomer_e_2026_2_8e042ec24b.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773902383249193.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/zoomer_e_2026_3_380c6ee855.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773821623954705.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/zoomer_e_2026_4_c77a3669ba.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1773821613829033.png"
+        }
+      ]
     },
     {
       "id": "u-be_2026",
       "name": "U-be 2026款",
       "code": "TDR48Z_49Z_50Z",
       "category": "电动车/电动自行车",
-      "image": "images/wuyang-honda/u-be_2026.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/u-be_2026_1_bf178454d9.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1672.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758787322723106.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758787322723106.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/u-be_2026_1_bf178454d9.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758787322723106.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/u-be_2026_2_28403d5c0f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1779413904853612.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/u-be_2026_3_b88aa8faca.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1779413910525171.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/u-be_2026_4_54a604fcb8.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1779413916822518.png"
+        }
+      ]
     },
     {
       "id": "e-vo",
       "name": "E-VO",
       "code": "WH8000D_WH8000D-A",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/e-vo.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/e-vo_d41d8cd9_fa12c28661.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1811.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784287430038625.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784287430038625.png",
+      "color": "牛油果绿",
+      "colors": [
+        {
+          "name": "牛油果绿",
+          "image": "images/wuyang-honda/e-vo_d41d8cd9_fa12c28661.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784287430038625.png"
+        },
+        {
+          "name": "耀夜黑",
+          "image": "images/wuyang-honda/e-vo_d41d8cd9_9555f1dca5.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784287437444211.png"
+        },
+        {
+          "name": "奶杏白",
+          "image": "images/wuyang-honda/e-vo_d41d8cd9_58dbce40ee.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784287450335494.png"
+        }
+      ]
     },
     {
       "id": "uq3",
       "name": "UQ3",
       "code": "WH1200DT-13_WH1000DQT-3",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/uq3.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/uq3_d41d8cd9_a58eec4202.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1812.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784288061303430.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784288061303430.png",
+      "color": "奶咖白",
+      "colors": [
+        {
+          "name": "奶咖白",
+          "image": "images/wuyang-honda/uq3_d41d8cd9_a58eec4202.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784288061303430.png"
+        },
+        {
+          "name": "珍珠白",
+          "image": "images/wuyang-honda/uq3_d41d8cd9_f9c4170a55.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784288220897484.png"
+        },
+        {
+          "name": "极道黑",
+          "image": "images/wuyang-honda/uq3_d41d8cd9_ae51969229.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784288227053648.png"
+        },
+        {
+          "name": "油果绿",
+          "image": "images/wuyang-honda/uq3_d41d8cd9_01751ab3bc.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784288236177877.png"
+        },
+        {
+          "name": "数码银",
+          "image": "images/wuyang-honda/uq3_d41d8cd9_f729c56b6c.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1784288243533588.png"
+        }
+      ]
     },
     {
       "id": "e-vo_gt",
       "name": "E-VO GT",
       "code": "WH8000DT_A_B_C",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/e-vo_gt.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/e-vo_gt_1_1eef2159bc.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1673.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758883078112877.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758883078112877.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/e-vo_gt_1_1eef2159bc.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758883078112877.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/e-vo_gt_2_9e1f55ecc3.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758883084175307.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/e-vo_gt_3_5d3ebc4508.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758883134128885.png"
+        }
+      ]
     },
     {
       "id": "u-vo_gt",
       "name": "U-VO GT",
       "code": "WH2000DT_WH1000DQT",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/u-vo_gt.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/u-vo_gt_1_c2accfb91f.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1674.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758877927750600.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758877927750600.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/u-vo_gt_1_c2accfb91f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758877927750600.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/u-vo_gt_2_79ca2ed050.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758877950000862.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/u-vo_gt_3_3599d6ab3d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758877988813724.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/u-vo_gt_4_be4cd13825.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758877997891322.png"
+        }
+      ]
     },
     {
       "id": "u-be_plus",
       "name": "U-be+",
       "code": "WH1200DT-12_WH1000DQT-2",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/u-be_plus.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/u-be_plus_1_deaeb31b51.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1671.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758874017794337.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758874017794337.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/u-be_plus_1_deaeb31b51.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758874017794337.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/u-be_plus_2_46e285385d.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758874140513258.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/u-be_plus_3_0ed47ae795.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758874154434827.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/u-be_plus_4_5a667aa1de.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1758874164093767.png"
+        }
+      ]
     },
     {
       "id": "e-scr_light",
       "name": "e-SCR Light new",
       "code": "e-SCR Light",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/e-scr_light.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/e-scr_light_1_7067c767d1.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-905.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632734778465508.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632734778465508.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/e-scr_light_1_7067c767d1.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632734778465508.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/e-scr_light_2_95c08def95.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632734783340764.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/e-scr_light_3_d39e761ccf.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632734789168137.png"
+        },
+        {
+          "name": "配色 4",
+          "image": "images/wuyang-honda/e-scr_light_4_354e4efee7.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632734795886856.png"
+        }
+      ]
     },
     {
       "id": "e-pop_light",
       "name": "e-POP Light",
       "code": "e-POP Light",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/e-pop_light.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/e-pop_light_1_5cb7b253ef.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-902.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632819257570331.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632819257570331.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/e-pop_light_1_5cb7b253ef.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632819257570331.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/e-pop_light_2_aa7da06591.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632819320398137.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/e-pop_light_3_71807be26f.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/201705(3)/42/1632819326820492.png"
+        }
+      ]
     },
     {
       "id": "u-go",
       "name": "NEW U-GO",
       "code": "WH1800DT",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/u-go.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/u-go_1_4c21cdeb9c.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1372.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686800151370417.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686800151370417.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/u-go_1_4c21cdeb9c.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686800151370417.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/u-go_2_2a18605c97.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686800155120855.png"
+        },
+        {
+          "name": "配色 3",
+          "image": "images/wuyang-honda/u-go_3_367930b321.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1686800159684401.png"
+        }
+      ]
     },
     {
       "id": "u-go_gt",
       "name": "U-GO GT",
       "code": "WH4000DT",
       "category": "电动车/电动摩托车/电动轻便摩托车",
-      "image": "images/wuyang-honda/u-go_gt.png",
+      "group": "电动",
+      "image": "images/wuyang-honda/u-go_gt_1_396cbbb731.png",
       "pageUrl": "https://www.wuyang-honda.com/home/cpzs/ddj/detail-1333.shtml",
-      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1673406522894073.png"
+      "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1673406522894073.png",
+      "color": "配色 1",
+      "colors": [
+        {
+          "name": "配色 1",
+          "image": "images/wuyang-honda/u-go_gt_1_396cbbb731.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1673406522894073.png"
+        },
+        {
+          "name": "配色 2",
+          "image": "images/wuyang-honda/u-go_gt_2_563f2b1ce6.png",
+          "sourceImageUrl": "https://www.wuyang-honda.com/data/cms/category/202211(1)/630/1673406537800789.png"
+        }
+      ]
     }
   ]
 }
