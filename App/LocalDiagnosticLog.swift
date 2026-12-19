@@ -32,6 +32,12 @@ enum LocalDiagnosticLog {
             } catch { /* Diagnostics must not stop a projection session. */ }
         }
     }
+    static func clear() {
+        queue.async {
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent("current.log"))
+            try? FileManager.default.removeItem(at: directory.appendingPathComponent("previous.log"))
+        }
+    }
     static func export(_ completion: @escaping (URL?) -> Void) {
         queue.async {
             let content = ["previous.log", "current.log"].compactMap { try? Data(contentsOf: directory.appendingPathComponent($0)) }.reduce(Data(), +)

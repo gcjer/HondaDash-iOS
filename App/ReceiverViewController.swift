@@ -4706,6 +4706,16 @@ extension ReceiverViewController {
                         while let next = presenter.presentedViewController { presenter = next }
                         presenter.present(sheet, animated: true)
                     }
+                }, .action(CWL("清空日志"), icon: ("trash", .systemRed), destructive: true) { [unowned self] in
+                    let confirmation = UIAlertController(title: CWL("清空日志？"), message: CWL("屏幕日志和本机诊断日志文件都会被清空。"), preferredStyle: .alert)
+                    confirmation.addAction(UIAlertAction(title: CWL("取消"), style: .cancel))
+                    confirmation.addAction(UIAlertAction(title: CWL("清空"), style: .destructive) { [weak self] _ in
+                        guard let self else { return }
+                        self.lines.removeAll()
+                        self.logView.text = ""
+                        LocalDiagnosticLog.clear()
+                    })
+                    self.topPresenter.present(confirmation, animated: true)
                 }])
             ]
         }
