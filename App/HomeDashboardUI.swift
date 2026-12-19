@@ -253,8 +253,12 @@ final class PrimaryPillButton: UIButton {
         updateColors()
     }
 
+    override var isEnabled: Bool {
+        didSet { alpha = isEnabled ? (isHighlighted ? 0.82 : 1) : 0.45 }
+    }
+
     override var isHighlighted: Bool {
-        didSet { alpha = isHighlighted ? 0.82 : 1 }
+        didSet { alpha = isEnabled ? (isHighlighted ? 0.82 : 1) : 0.45 }
     }
 
     override func setTitle(_ title: String?, for state: UIControl.State) {

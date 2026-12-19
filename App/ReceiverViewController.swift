@@ -881,12 +881,16 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             guard let self, !self.running, self.modeControl.selectedSegmentIndex == 2 else { return }
             if let selected = self.remoteTarget, !targets.contains(selected) { self.remoteTarget = nil }
             self.receiverPicker.isEnabled = !targets.isEmpty
-            self.receiverPicker.setTitle(self.remoteTarget.map { "\($0.name) · \($0.address)" }
-                ?? (targets.isEmpty ? CWL("正在搜索 iPad 接收端…") : CWL("选择 iPad 接收端")), for: .normal)
+            let pickerTitle = self.remoteTarget.map { "\($0.name) · \($0.address)" }
+                ?? (targets.isEmpty ? CWL("正在搜索 iPad 接收端…") : CWL("选择 iPad 接收端"))
+            self.receiverPicker.setTitle(pickerTitle, for: .normal)
+            self.receiverPicker.configuration?.title = pickerTitle
             self.receiverPicker.menu = UIMenu(children: targets.map { target in
                 UIAction(title: target.name, subtitle: "\(target.address):\(target.port)") { [weak self] _ in
                     self?.remoteTarget = target
-                    self?.receiverPicker.setTitle("\(target.name) · \(target.address)", for: .normal)
+                    let title = "\(target.name) · \(target.address)"
+                    self?.receiverPicker.setTitle(title, for: .normal)
+                    self?.receiverPicker.configuration?.title = title
                 }
             })
         }
@@ -2505,6 +2509,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             receiverPicker.isEnabled = false; receiverBrowser.stop()
             UIApplication.shared.isIdleTimerDisabled = true
             startButton.setTitle(CWL("停止 iPad 连接"), for: .normal)
+            statusLabel.text = CWL("正在连接 iPad…")
+            refreshQuickConnectUI()
             log(CWL("正在请求把本机 CarPlay 投送到 {1}（{2}:{3}）", [String(describing: target.name), String(describing: target.address), String(describing: target.port)]))
             sameDevice.start(configuration: config, identity: identity, expectsLocalControl: false)
             return
