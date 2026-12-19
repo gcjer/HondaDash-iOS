@@ -621,6 +621,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         return formatter
     }()
     private static let projectURL = URL(string: "https://github.com/gcjer/HondaDash-iOS")!
+    private static let websiteURL = URL(string: "https://hondadash.us")!
     private static let releasesURL = projectURL.appendingPathComponent("releases")
     private static let authorURL = URL(string: "https://www.douyin.com/search/%E8%B4%9D%E8%B4%9D%E5%8D%97%E7%93%9C%E7%8B%97")!
 
@@ -3679,6 +3680,9 @@ extension ReceiverViewController {
 
     private func aboutLinks() -> [SettingsRow] {
         [
+            .externalLink(CWL("官网"), icon: ("globe", .systemBlue), detail: "hondadash.us") {
+                UIApplication.shared.open(Self.websiteURL)
+            },
             .externalLink(CWL("我的 GitHub"), icon: ("chevron.left.forwardslash.chevron.right", .systemIndigo)) {
                 UIApplication.shared.open(Self.projectURL)
             },
