@@ -227,7 +227,9 @@ final class PrimaryPillButton: UIButton {
         actionLabel.adjustsFontSizeToFitWidth = true
         actionLabel.minimumScaleFactor = 0.72
         actionLabel.numberOfLines = 1
+        actionLabel.lineBreakMode = .byTruncatingTail
         actionLabel.textAlignment = .center
+        actionLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         actionLabel.translatesAutoresizingMaskIntoConstraints = false
         iconView.setContentHuggingPriority(.required, for: .horizontal)
         iconView.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -245,6 +247,7 @@ final class PrimaryPillButton: UIButton {
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),
             stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 18),
             stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -18),
+            stack.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor, constant: -36),
             iconView.widthAnchor.constraint(equalToConstant: 22),
             iconView.heightAnchor.constraint(equalToConstant: 22)
         ])
@@ -399,8 +402,11 @@ private final class DashboardTabItem: UIControl {
         titleLabel.text = title
         titleLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 1
+        titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.adjustsFontSizeToFitWidth = true
         titleLabel.minimumScaleFactor = 0.75
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
 
         let stack = UIStackView(arrangedSubviews: [iconView, titleLabel])
@@ -417,6 +423,9 @@ private final class DashboardTabItem: UIControl {
             pill.bottomAnchor.constraint(equalTo: bottomAnchor),
             stack.centerXAnchor.constraint(equalTo: centerXAnchor),
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 4),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -4),
+            titleLabel.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor, constant: -8),
             iconView.widthAnchor.constraint(equalToConstant: 24),
             iconView.heightAnchor.constraint(equalToConstant: 24)
         ])
@@ -491,10 +500,10 @@ final class VehicleArtView: UIView {
         imageView.isHidden = true
         addSubview(imageView)
         NSLayoutConstraint.activate([
-            imageView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            imageView.topAnchor.constraint(equalTo: topAnchor),
-            imageView.bottomAnchor.constraint(equalTo: bottomAnchor)
+            imageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+            imageView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            imageView.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            imageView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4)
         ])
     }
 
@@ -526,6 +535,7 @@ final class DashboardPresetRow: UIControl {
         self.isChosen = selected
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
+        clipsToBounds = true
         layer.cornerRadius = 14
         layer.cornerCurve = .continuous
         backgroundColor = selected ? HomePalette.pillBackground : .clear
@@ -537,18 +547,24 @@ final class DashboardPresetRow: UIControl {
         titleLabel.text = title
         titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         titleLabel.textAlignment = .left
+        titleLabel.numberOfLines = 1
         titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         subtitleLabel.text = subtitle
         subtitleLabel.font = .systemFont(ofSize: 12, weight: .regular)
         subtitleLabel.textAlignment = .left
+        subtitleLabel.numberOfLines = 2
+        subtitleLabel.lineBreakMode = .byTruncatingTail
+        subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         subtitleLabel.textColor = HomePalette.secondaryText
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
 
         let textStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
         textStack.axis = .vertical
-        textStack.alignment = .leading
+        textStack.alignment = .fill
         textStack.spacing = 2
+        textStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textStack.isUserInteractionEnabled = false
         textStack.translatesAutoresizingMaskIntoConstraints = false
 
@@ -617,13 +633,18 @@ final class DashboardInfoRow: UIControl {
         titleLabel.text = title
         titleLabel.font = .systemFont(ofSize: 15, weight: .medium)
         titleLabel.textColor = HomePalette.secondaryText
+        titleLabel.numberOfLines = 1
+        titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         valueLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         valueLabel.textColor = HomePalette.primaryText
         valueLabel.textAlignment = .right
-        valueLabel.numberOfLines = 1
+        valueLabel.numberOfLines = 2
+        valueLabel.lineBreakMode = .byTruncatingTail
         valueLabel.adjustsFontSizeToFitWidth = true
         valueLabel.minimumScaleFactor = 0.75
+        valueLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
         valueLabel.translatesAutoresizingMaskIntoConstraints = false
         chevron.contentMode = .scaleAspectFit
         chevron.tintColor = HomePalette.tertiaryText
@@ -647,7 +668,6 @@ final class DashboardInfoRow: UIControl {
             chevron.widthAnchor.constraint(equalToConstant: 10)
         ])
         titleLabel.setContentHuggingPriority(.required, for: .horizontal)
-        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         valueLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
         accessibilityTraits = .button
         isAccessibilityElement = true

@@ -292,9 +292,9 @@ final class SettingsPageController: UITableViewController {
             var content = subtitle == nil ? UIListContentConfiguration.valueCell() : UIListContentConfiguration.subtitleCell()
             content.text = row.title
             content.secondaryText = subtitle ?? row.detail?()
+            content.secondaryTextProperties.numberOfLines = subtitle == nil ? 2 : 0
             if subtitle != nil {
                 content.secondaryTextProperties.color = .secondaryLabel
-                content.secondaryTextProperties.numberOfLines = 0
             }
             if let icon = row.icon { content.image = SettingsIcon.image(icon.symbol, icon.color) }
             if row.destructive { content.textProperties.color = .systemRed }

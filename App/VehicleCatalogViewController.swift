@@ -19,15 +19,19 @@ final class VehicleCatalogCell: UITableViewCell {
         nameLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         nameLabel.numberOfLines = 1
         nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         detailLabel.font = .systemFont(ofSize: 12, weight: .regular)
         detailLabel.textColor = .secondaryLabel
         detailLabel.numberOfLines = 2
+        detailLabel.lineBreakMode = .byTruncatingTail
+        detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         checkView.contentMode = .scaleAspectFit
         checkView.translatesAutoresizingMaskIntoConstraints = false
         let textStack = UIStackView(arrangedSubviews: [nameLabel, detailLabel])
         textStack.axis = .vertical
-        textStack.alignment = .leading
+        textStack.alignment = .fill
         textStack.spacing = 3
+        textStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textStack.translatesAutoresizingMaskIntoConstraints = false
         let stack = UIStackView(arrangedSubviews: [thumb, textStack, checkView])
         stack.axis = .horizontal
@@ -104,7 +108,8 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.rowHeight = 80
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 80
         tableView.register(VehicleCatalogCell.self, forCellReuseIdentifier: "VehicleCatalogCell")
         tableView.refreshControl = refreshControl
         refreshControl.addTarget(self, action: #selector(refreshTapped), for: .valueChanged)
@@ -143,8 +148,7 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
             statusLabel.topAnchor.constraint(equalTo: brandFilter.bottomAnchor, constant: 8),
             statusLabel.bottomAnchor.constraint(equalTo: headerContainer.bottomAnchor, constant: -4)
         ])
-        headerContainer.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 82)
-        tableView.tableHeaderView = headerContainer
+        updateTableHeaderLayout()
 
         if let cached = VehicleCatalogService.cachedSnapshot() {
             apply(cached, status: nil)
@@ -155,11 +159,23 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         guard let header = tableView.tableHeaderView else { return }
-        let width = tableView.bounds.width
-        if abs(header.frame.width - width) > 0.5 {
-            header.frame.size.width = width
-            tableView.tableHeaderView = header
+        if abs(header.frame.width - tableView.bounds.width) > 0.5 {
+            updateTableHeaderLayout()
         }
+    }
+
+    private func updateTableHeaderLayout() {
+        let width = max(1, tableView.bounds.width > 0 ? tableView.bounds.width : UIScreen.main.bounds.width)
+        headerContainer.frame = CGRect(x: 0, y: 0, width: width, height: 82)
+        headerContainer.layoutIfNeeded()
+        let fitted = headerContainer.systemLayoutSizeFitting(
+            CGSize(width: width, height: 0),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        let height = max(82, ceil(fitted.height))
+        headerContainer.frame = CGRect(x: 0, y: 0, width: width, height: height)
+        tableView.tableHeaderView = headerContainer
     }
 
     @objc private func refreshTapped() {
@@ -178,6 +194,7 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
             apply(cached, status: nil)
         }
         statusLabel.text = CWL("正在更新车型库…")
+        updateTableHeaderLayout()
         loadTask = Task { [weak self] in
             do {
                 let snapshot = try await VehicleCatalogService.loadCatalog(forceRefresh: forceRefresh)
@@ -195,6 +212,7 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
                     } else {
                         self.statusLabel.text = CWL("刷新失败，显示本地缓存")
                     }
+                    self.updateTableHeaderLayout()
                 }
             }
         }
@@ -208,6 +226,7 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
         brandFilterIndex = min(max(0, brandFilterIndex), max(0, titles.count - 1))
         brandFilter.selectedSegmentIndex = brandFilterIndex
         statusLabel.text = status ?? CWL("更新于 {1} · 数据来自 GitHub 官方车型库", [snapshot.manifest.updatedAt])
+        updateTableHeaderLayout()
         rebuildSections()
         tableView.reloadData()
     }

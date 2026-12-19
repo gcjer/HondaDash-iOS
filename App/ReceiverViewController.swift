@@ -966,12 +966,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
         [homeScroll, wifiScroll, settingsContainer].forEach { view.addSubview($0) }
         NSLayoutConstraint.activate([
-            homeScroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            homeScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            homeScroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            homeScroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             homeScroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             homeScroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            wifiScroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            wifiScroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            wifiScroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            wifiScroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             wifiScroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             wifiScroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             settingsContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -1004,7 +1004,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         let root = rootSettingsPage()
         let navigation = UINavigationController(rootViewController: root)
         navigation.navigationBar.prefersLargeTitles = false
-        navigation.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 94, right: 0)
+        navigation.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 0, bottom: 90, right: 0)
         addChild(navigation)
         navigation.view.translatesAutoresizingMaskIntoConstraints = false
         settingsContainer.addSubview(navigation.view)
@@ -1027,23 +1027,45 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         selectTab(0)
         refreshHomeUI()
         refreshWiFiTab()
+        updateBottomInsets()
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        updateBottomInsets()
+    }
+
+    private func updateBottomInsets() {
+        let inset = view.safeAreaInsets.bottom + 90
+        homeScroll.contentInset.bottom = inset
+        homeScroll.verticalScrollIndicatorInsets.bottom = inset
+        wifiScroll.contentInset.bottom = inset
+        wifiScroll.verticalScrollIndicatorInsets.bottom = inset
     }
 
     private func configureDashboardScroll(_ scroll: UIScrollView, stack: UIStackView, bottomInset: CGFloat) {
+        _ = bottomInset
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.showsVerticalScrollIndicator = false
+        scroll.showsHorizontalScrollIndicator = false
         scroll.alwaysBounceVertical = true
+        scroll.alwaysBounceHorizontal = false
+        scroll.isDirectionalLockEnabled = true
         scroll.keyboardDismissMode = .interactive
         stack.axis = .vertical
         stack.translatesAutoresizingMaskIntoConstraints = false
         scroll.addSubview(stack)
         let preferredWidth = stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -40)
         preferredWidth.priority = UILayoutPriority(999)
+        let tabletWidth = stack.widthAnchor.constraint(equalToConstant: 560)
+        tabletWidth.priority = UILayoutPriority(998)
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 14),
-            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -bottomInset),
+            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24),
             stack.centerXAnchor.constraint(equalTo: scroll.frameLayoutGuide.centerXAnchor),
             preferredWidth,
+            tabletWidth,
+            stack.widthAnchor.constraint(lessThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -40),
             stack.widthAnchor.constraint(lessThanOrEqualToConstant: 560)
         ])
     }
@@ -1070,12 +1092,22 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     private func makeHeaderView() -> UIView {
         headerWordmarkLabel.text = "HondaDash."
-        headerWordmarkLabel.font = .systemFont(ofSize: 26, weight: .heavy)
+        headerWordmarkLabel.font = .systemFont(ofSize: 25, weight: .heavy)
         headerWordmarkLabel.textColor = HomePalette.primaryText
+        headerWordmarkLabel.numberOfLines = 1
+        headerWordmarkLabel.lineBreakMode = .byTruncatingTail
+        headerWordmarkLabel.adjustsFontSizeToFitWidth = true
+        headerWordmarkLabel.minimumScaleFactor = 0.7
+        headerWordmarkLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
 
-        headerDateLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        headerDateLabel.font = .systemFont(ofSize: 12, weight: .medium)
         headerDateLabel.textColor = HomePalette.secondaryText
         headerDateLabel.textAlignment = .center
+        headerDateLabel.numberOfLines = 1
+        headerDateLabel.lineBreakMode = .byTruncatingTail
+        headerDateLabel.adjustsFontSizeToFitWidth = true
+        headerDateLabel.minimumScaleFactor = 0.75
+        headerDateLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
         headerDateLabel.translatesAutoresizingMaskIntoConstraints = false
         let datePill = UIView()
         datePill.translatesAutoresizingMaskIntoConstraints = false
@@ -1096,9 +1128,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
         greetingLabel.font = .systemFont(ofSize: 33, weight: .heavy)
         greetingLabel.textColor = HomePalette.greeting
-        greetingLabel.numberOfLines = 0
+        greetingLabel.numberOfLines = 1
+        greetingLabel.lineBreakMode = .byTruncatingTail
         greetingLabel.adjustsFontSizeToFitWidth = true
-        greetingLabel.minimumScaleFactor = 0.72
+        greetingLabel.minimumScaleFactor = 0.65
 
         let stack = UIStackView(arrangedSubviews: [topRow, greetingLabel])
         stack.axis = .vertical
@@ -1138,15 +1171,24 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
         vehicleBrandLabel.font = .systemFont(ofSize: 16, weight: .semibold)
         vehicleBrandLabel.textColor = HomePalette.secondaryText
-        vehicleBrandLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        vehicleBrandLabel.numberOfLines = 1
+        vehicleBrandLabel.lineBreakMode = .byTruncatingTail
+        vehicleBrandLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+        vehicleBrandLabel.setContentHuggingPriority(.defaultHigh, for: .horizontal)
         vehicleModelLabel.font = .systemFont(ofSize: 32, weight: .heavy)
         vehicleModelLabel.textColor = HomePalette.primaryText
         vehicleModelLabel.numberOfLines = 1
-        vehicleModelLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        vehicleModelLabel.setContentHuggingPriority(.required, for: .horizontal)
+        vehicleModelLabel.lineBreakMode = .byTruncatingTail
+        vehicleModelLabel.adjustsFontSizeToFitWidth = true
+        vehicleModelLabel.minimumScaleFactor = 0.45
+        vehicleModelLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        vehicleModelLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
         vehicleYearLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         vehicleYearLabel.textColor = HomePalette.tertiaryText
-        vehicleYearLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        vehicleYearLabel.numberOfLines = 1
+        vehicleYearLabel.lineBreakMode = .byTruncatingTail
+        vehicleYearLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+        vehicleYearLabel.setContentHuggingPriority(.defaultHigh, for: .horizontal)
         let modelRow = UIStackView(arrangedSubviews: [vehicleBrandLabel, vehicleModelLabel, vehicleYearLabel])
         modelRow.axis = .horizontal
         modelRow.alignment = .lastBaseline
@@ -1157,8 +1199,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         card.addSubview(topRow)
         card.addSubview(modelRow)
         card.addSubview(vehicleArtView)
-        let modelTrailing = modelRow.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -16)
-        modelTrailing.priority = UILayoutPriority(999)
+        let modelTrailing = modelRow.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16)
         NSLayoutConstraint.activate([
             card.heightAnchor.constraint(equalToConstant: 238),
             topRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
@@ -1309,6 +1350,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         config.image = UIImage(systemName: symbol)
         config.imagePadding = 6
         config.cornerStyle = .capsule
+        config.titleLineBreakMode = .byTruncatingTail
         config.baseForegroundColor = HomePalette.accent
         config.baseBackgroundColor = HomePalette.accent
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
@@ -4510,7 +4552,7 @@ extension ReceiverViewController {
             icon.heightAnchor.constraint(equalTo: icon.widthAnchor)
         ])
         let name = UILabel()
-        name.text = "CarWithin"
+        name.text = "HondaDash"
         name.font = .preferredFont(forTextStyle: .title2)
         name.adjustsFontForContentSizeCategory = true
         name.accessibilityTraits.insert(.header)

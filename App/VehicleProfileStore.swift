@@ -30,13 +30,16 @@ enum VehicleProfileStore {
     private static let catalogImagePathKey = "dashboardCatalogImagePath"
 
     private static let defaultLogo: UIImage? = {
-        for ext in ["png", "jpg", "jpeg"] {
-            if let url = Bundle.main.url(forResource: "honda-logo", withExtension: ext),
-               let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
-                return image
+        for name in ["honda-logo-hero", "honda-logo"] {
+            for ext in ["png", "jpg", "jpeg"] {
+                if let url = Bundle.main.url(forResource: name, withExtension: ext),
+                   let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                    return image
+                }
             }
+            if let image = UIImage(named: name) { return image }
         }
-        return UIImage(named: "honda-logo")
+        return nil
     }()
 
     static func profile(defaults: DashboardVehicleProfile) -> DashboardVehicleProfile {
