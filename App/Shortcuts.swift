@@ -16,13 +16,14 @@ extension Notification.Name {
 struct StartProjectionIntent: AppIntent {
     static var title: LocalizedStringResource = "启动投屏"
     static var description = IntentDescription(
-        "打开 CarWithin 并开始投屏。需要手机已连接车机 Wi-Fi，且仪表停在投屏等待页。"
+        "打开 HondaDash 并开始投屏。需要手机已连接车机 Wi-Fi，且仪表停在投屏等待页。"
     )
     static var openAppWhenRun = true
 
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult {
         NotificationCenter.default.post(name: .carwithinStartProjection, object: nil)
-        return .result(dialog: "正在启动投屏")
+        // 不返回 ProvidesDialog 的 dialog，否则快捷指令/自动化运行时会弹出“完成”确认窗。
+        return .result()
     }
 }
 
@@ -32,9 +33,9 @@ struct StopProjectionIntent: AppIntent {
     static var description = IntentDescription("停止当前投屏，并断开与仪表的连接。")
     static var openAppWhenRun = true
 
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult {
         NotificationCenter.default.post(name: .carwithinStopProjection, object: nil)
-        return .result(dialog: "正在停止投屏")
+        return .result()
     }
 }
 

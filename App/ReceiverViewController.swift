@@ -323,6 +323,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var instrumentAutoStartProbing = false
     private var instrumentAutoStartSuppressed: String?
     private var instrumentAutoStartGeneration = UUID()
+    private var instrumentAutoStartReportedKey: String?
+    private var instrumentAutoStartAttempts = 0
+    private var instrumentAutoStartBlockedReason: String?
     private var instrumentStatusTimer: Timer?
     private var instrumentStatusProbing = false
     private var instrumentStatusChecked = false
@@ -3047,36 +3050,98 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         UserDefaults.standard.set(instrumentAutoStartSwitch.isOn, forKey: "experimentalInstrumentAutoStart")
         instrumentAutoStartGeneration = UUID()
         instrumentAutoStartSuppressed = nil
+        instrumentAutoStartReportedKey = nil
+        instrumentAutoStartAttempts = 0
+        instrumentAutoStartBlockedReason = nil
         ensureInstrumentAutoStartTimer()
     }
     private func ensureInstrumentAutoStartTimer() {
         guard instrumentAutoStartSwitch.isOn, UIApplication.shared.applicationState == .active else {
-            instrumentAutoStartTimer?.invalidate(); instrumentAutoStartTimer = nil
+            if instrumentAutoStartTimer != nil {
+                instrumentAutoStartTimer?.invalidate(); instrumentAutoStartTimer = nil
+                log(CWL("自动启动：定时器已停止（开关关闭或 App 不在前台）"))
+            }
             return
         }
         guard instrumentAutoStartTimer == nil else { return }
+        instrumentAutoStartReportedKey = nil
+        instrumentAutoStartAttempts = 0
+        instrumentAutoStartBlockedReason = nil
         instrumentAutoStartTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             self?.probeInstrumentAutoStart()
         }
+        log(CWL("自动启动：定时器已启动（每 3 秒探测）"))
+    }
+    private func reportInstrumentAutoStartBlocked(_ reason: String) {
+        guard instrumentAutoStartBlockedReason != reason else { return }
+        instrumentAutoStartBlockedReason = reason
+        instrumentAutoStartAttempts = 0
+        log(CWL("自动启动：跳过探测（{1}）", [reason]))
     }
     private func probeInstrumentAutoStart() {
-        guard instrumentAutoStartSwitch.isOn, !instrumentAutoStartProbing, !running, !waitingForNetwork,
-              modeControl.selectedSegmentIndex == 1, identity != nil,
-              UIApplication.shared.applicationState == .active, presentedViewController == nil,
-              let endpoint = instrumentAutoStartEndpoint(), endpoint.key != instrumentAutoStartSuppressed else { return }
+        guard instrumentAutoStartSwitch.isOn, UIApplication.shared.applicationState == .active,
+              !instrumentAutoStartProbing, !running, !waitingForNetwork else { return }
+        guard modeControl.selectedSegmentIndex == 1 else {
+            reportInstrumentAutoStartBlocked(CWL("当前不是本机 CarPlay 模式"))
+            return
+        }
+        guard identity != nil else {
+            reportInstrumentAutoStartBlocked(CWL("尚未载入 MFi 身份"))
+            return
+        }
+        guard presentedViewController == nil else {
+            reportInstrumentAutoStartBlocked(CWL("当前有页面弹出，关闭设置后恢复"))
+            return
+        }
+        guard let endpoint = instrumentAutoStartEndpoint() else {
+            reportInstrumentAutoStartBlocked(outputMode.cfmoto ? CWL("未取得 Wi-Fi IPv4 地址或仪表 IP") : CWL("当前输出不是本田/春风"))
+            return
+        }
+        guard endpoint.key != instrumentAutoStartSuppressed else {
+            reportInstrumentAutoStartBlocked(CWL("该仪表地址刚手动停止，关闭再开启自动启动可重置"))
+            return
+        }
         // Validate all normal start requirements before sending an experimental discovery request.
         if needsNetworkDetails {
-            guard !(ssidField.text ?? "").isEmpty, openNetworkSwitch.isOn || !(passwordField.text ?? "").isEmpty else { return }
+            guard !(ssidField.text ?? "").isEmpty else {
+                reportInstrumentAutoStartBlocked(CWL("未填写 Wi-Fi 名称"))
+                return
+            }
+            guard openNetworkSwitch.isOn || !(passwordField.text ?? "").isEmpty else {
+                reportInstrumentAutoStartBlocked(CWL("未填写 Wi-Fi 密码且未选择开放网络"))
+                return
+            }
         }
-        guard (1...196).contains(Int(channelField.text ?? "") ?? 36) else { return }
+        guard (1...196).contains(Int(channelField.text ?? "") ?? 36) else {
+            reportInstrumentAutoStartBlocked(CWL("兼容信道不在 1–196"))
+            return
+        }
+        instrumentAutoStartBlockedReason = nil
+        if instrumentAutoStartReportedKey != endpoint.key {
+            instrumentAutoStartReportedKey = endpoint.key
+            instrumentAutoStartAttempts = 0
+            log(CWL("自动启动：开始每 3 秒探测 PXC 仪表 {1}:10930（本机 {2}）", [endpoint.target, endpoint.local]))
+        }
+        instrumentAutoStartAttempts += 1
+        let attempt = instrumentAutoStartAttempts
+        if DiagnosticLog.verbose {
+            log(CWL("自动启动：第 {1} 次探测 {2}:10930", [String(attempt), endpoint.target]))
+        }
         instrumentAutoStartProbing = true
         let generation = instrumentAutoStartGeneration
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            let verified = PxcAutoStartProbe.verify(localIP: endpoint.local, targetIP: endpoint.target)
+            let outcome = PxcAutoStartProbe.check(localIP: endpoint.local, targetIP: endpoint.target)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.instrumentAutoStartProbing = false
-                guard verified, generation == self.instrumentAutoStartGeneration,
+                guard outcome.verified else {
+                    if DiagnosticLog.verbose || attempt == 1 || attempt % 10 == 0 {
+                        self.log(CWL("自动启动：探测 {1}:10930 未确认（第 {2} 次）：{3}",
+                                     [endpoint.target, String(attempt), outcome.detail]))
+                    }
+                    return
+                }
+                guard generation == self.instrumentAutoStartGeneration,
                       self.instrumentAutoStartSwitch.isOn, !self.running, !self.waitingForNetwork,
                       self.modeControl.selectedSegmentIndex == 1,
                       UIApplication.shared.applicationState == .active, self.presentedViewController == nil,
@@ -3178,6 +3243,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         pictureInPicture.awaitAutomaticStart()
     }
     @objc private func becameActive() {
+        ensureInstrumentAutoStartTimer()
+        ensureInstrumentStatusTimer()
+        probeInstrumentStatus()
         refreshNetworkAddresses()
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             self?.checkForUpdates(manual: false)
@@ -3327,7 +3395,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     }
     @objc private func backgrounded() {
         instrumentAutoStartGeneration = UUID()
-        instrumentAutoStartTimer?.invalidate(); instrumentAutoStartTimer = nil
+        if instrumentAutoStartTimer != nil {
+            instrumentAutoStartTimer?.invalidate(); instrumentAutoStartTimer = nil
+            log(CWL("自动启动：定时器已停止（App 进入后台）"))
+        }
         instrumentStatusGeneration = UUID()
         instrumentStatusTimer?.invalidate(); instrumentStatusTimer = nil
         instrumentStatusProbing = false
