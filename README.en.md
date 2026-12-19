@@ -1,203 +1,268 @@
-# HondaDash iOS · Honda Dashboard CarPlay
+# HondaDash
 
-> **This repository is the standalone HondaDash iOS project, based on [xmz28/CarWithin](https://github.com/xmz28/CarWithin) v1.0.6**, adding Honda motorcycle dashboard mirroring.
->
-> - Author: **gcjer** ｜ Douyin: **贝贝南瓜狗**
-> - Bundle ID: `com.gcjer.HondaDash`
-> - Version: **0.1.9 (build 12)**
-> - Upstream: https://github.com/xmz28/CarWithin
+**Start local CarPlay on your iPhone and project it to a Honda motorcycle dashboard.**
 
-[English](README.en.md) · **简体中文**
+HondaDash is a brand-new standalone iOS project for Wuyang-Honda, Sundiro Honda, and other Honda-family motorcycle dashboards using the PXC / EasyConn protocol. It shows and controls CarPlay navigation, music and touch input directly on the dashboard.
 
-[![Platform: iOS 16.0+](https://img.shields.io/badge/iOS-16.0%2B-blue)](#download--install) [![Release](https://img.shields.io/github/v/release/gcjer/HondaDash-iOS?label=release)](https://github.com/gcjer/HondaDash-iOS/releases/latest)
+> Not an official Honda app. Honda is a trademark of Honda Motor Co., Ltd. This project is for personal device adaptation and learning only.
 
-CarWithin starts, displays and mirrors CarPlay on the same iPhone. With this fork you can see and control your iPhone's CarPlay apps on a Honda motorcycle dashboard.
+**English** · [简体中文](README.md)
 
-This fork focuses on **Honda dashboards**: Wuyang-Honda, Sundiro Honda, and other units speaking the same PXC / EasyConn protocol.
+[![Platform: iOS 16–18](https://img.shields.io/badge/iOS-16.0--18.x-blue)](#download--install)
+[![Version](https://img.shields.io/badge/version-0.1.9-brightgreen)](https://github.com/gcjer/HondaDash-iOS/releases/latest)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-orange)](LICENSE)
 
-## Verified dashboards
+---
 
-All Wuyang-Honda and Sundiro Honda models that ship phone mirroring are supported. Confirmed on real bikes:
+## Features
 
-| Brand | Models | Touch |
-|---|---|---|
-| Wuyang-Honda | NWF, NWT, NWG | — |
-| Wuyang-Honda | **NWZ** | ✅ touchscreen |
-| Sundiro Honda | 小拉 (Xiaola), 大拉 (Dala) | — |
-| Sundiro Honda | NS150ES, NS150XC | — |
-| Sundiro Honda | SDH-C6FD90 / SDH-CNFDN | — |
+### Honda dashboard CarPlay projection
 
-Other PXC / EasyConn dashboards generally work too — the size is read from the dashboard report, so no per-model config is needed.
+- Supports Wuyang-Honda, Sundiro Honda and other PXC / EasyConn dashboards
+- Touch-enabled dashboards (e.g. NWZ150) can control CarPlay directly on the dashboard
+- Learns the dashboard-reported resolution and adapts automatically
+- Custom dashboard size, vertical image placement (top / center / bottom), icon size
+- Night-mode switching when the dashboard reports night state
+- Network adaptation: infers the dashboard gateway from the local Wi-Fi subnet when IP is blank
+- Browser mode is retained for local validation and LAN viewing
 
-## What this fork adds
+### New dashboard UI
 
-| Capability | Detail |
-|---|---|
-| **Dashboard mirroring** | PXC / EasyConn (TCP 10920 / 10921 / 10922 + probe 10930) |
-| **Adaptive size** | Reply follows the dashboard report; rendering uses the learned size |
-| **Touch dashboards** | Units such as NWZ150 accept taps and swipes directly |
-| **Day / night** | Dashboard night state switches CarPlay appearance |
-| **Network adaptive** | Empty dashboard IP falls back to the gateway on your subnet |
-| **Honda by default** | Fresh install starts with the Honda output selected |
+- Three tabs: **Display Settings / WiFi Settings / Settings**
+- Dark glass style with light-mode support
+- Home vehicle card:
+  - Current model, color, year, FPS
+  - Fixed vehicle image and status areas; no overlap or squeezing
+  - Left-side status rows: `Wi-Fi / Instrument / Projection`
+  - Instrument status probes real dashboard connectivity every 5 seconds
+  - Projection status only reflects real dashboard streaming, never local preview
+- Video preview auto-scrolls into view so fullscreen / PiP / control bars are not hidden by the tab bar
 
-### Dashboard protocol
+### Official vehicle catalog (remote GitHub updates)
 
-- The app listens and probes `DASHBOARD_IP:10930`
-- The dashboard connects back to `10922` (control) / `10921` (media) / `10920` (video)
-- Media negotiation reports the dashboard resolution (NWF125: `480×638`, NWZ150: `816×480`)
-- The app pushes H.264 frames as the dashboard requests them
+- Catalog lives in `docs/catalog/`; vehicle images are not bundled in the app
+- GitHub Pages: <https://gcjer.github.io/HondaDash-iOS/catalog/manifest.json>
+- Current official catalog:
+  - Wuyang-Honda: 65 models
+  - Sundiro Honda: 48 models (including 13 export models)
+  - 113 models, 391 color variants
+- Categories: scooter / motorcycle / underbone / electric / utility / collaboration & other
+- Color selection for multi-color models
+- Images are auto-cropped and normalized to a 600×400 transparent canvas
+- Search, brand filter, pull-to-refresh, lazy download and local cache
+- Updating `docs/catalog/` updates the catalog without rebuilding the app
 
-**Size learning**: after the first successful connection the app remembers that dashboard's resolution (per HUID), so later launches need no scaling.
+### Vehicle card customization
 
-### Seamless connect
+- Default image: official Honda wing logo
+- Pick a custom vehicle image from Photos
+- Select brand, model and color from the official catalog
+- Manually edit brand, model, color and year
+- Default vehicle name: `Honda`
+- Default CarPlay vehicle button icon: Honda logo
 
-The app connects by itself — no need to tap start:
+### In-app updates and GitHub acceleration
 
-- While in the foreground and not projecting, it probes the dashboard gateway on `10930` every 3 seconds
-- On `0x70000011 {"status":true}` it starts projection automatically
-- Foreground only (not a background wake-up); join the dashboard Wi-Fi first
-- After you tap Stop, that address is not auto-started again until you toggle the switch
+- `Settings → Help & About → Check for Updates`
+- In-app update check, IPA download, SHA-256 verification, share / save
+- `GitHub download acceleration` switch in Settings, enabled by default
+- Update metadata and IPA use mirror acceleration with automatic fallback to GitHub
+- Downloaded IPA still needs to be signed and installed with a signing tool
 
-Location: Settings → Diagnostics → Dashboard auto-start (on by default)
+### Other features
 
-### Shortcuts
+- Foreground auto-start when a dashboard is detected (can be disabled)
+- Shortcuts actions: `Start Projection` / `Stop Projection`
+- Background keep-alive and Picture-in-Picture
+- Wi-Fi preset management
+- Bundled MFi identity; no separate certificate import needed in release builds
 
-Search `CarWithin` in the Shortcuts app:
+---
 
-| Action | Effect |
-|---|---|
-| **Start projection** | Opens the app and starts casting |
-| **Stop projection** | Stops the current session |
+## Interface and Settings
 
-Works with Siri, the Home Screen, or automations such as joining a Wi-Fi network.
+### Display Settings
 
-> The action brings the app to the foreground first: CarPlay receiving needs the app process to hold the accessory endpoint.
+- Home vehicle card and status
+- `Start CarPlay` / `Stop CarPlay`
+- Local video preview, fullscreen, PiP, CarPlay control bar
+- Display settings shortcuts
 
-### Placement
+### WiFi Settings
 
-The dashboard centers a frame smaller than its canvas, producing black bars on both sides and covering the status bar. This setting changes where the picture lands:
+- Current Wi-Fi preset summary
+- Saved Wi-Fi preset list
+- Add / edit / manage presets (swipe left to delete)
+- Connection guide
 
-`
-Settings → Display → Dashboard size → Placement
-  Top (default)  pinned to the top, spare height kept at the bottom
-  Center         split evenly
-  Bottom         pinned to the bottom
-`
+### Settings
 
-`480×600` + Top leaves 38 px at the bottom, exactly where the speed bar sits.
+Grouped into four sections:
 
-### Custom size
+1. **Connection & Output**
+   - Current output
+   - Output settings
+   - Wi-Fi & Network (switches to the WiFi Settings tab)
+   - HTTPS settings (browser mode)
 
-- Separators: `x`, `×`, `Ｘ`, `*`, `＊`, `,`, `，`
-- Range 64–4096, each dimension rounded down to even (H.264 requirement)
-- Custom overrides presets and is remembered across restarts
-- Restart the session (Stop → Start) for a size change to apply
+2. **CarPlay & Vehicle**
+   - Display
+   - Vehicle
+   - Sound
+   - Driver side
+   - CarPlay appearance
 
-### Touch
+3. **Background & Advanced**
+   - Lock screen & background running
+   - Picture-in-Picture timing
+   - GitHub download acceleration
+   - Diagnostics & experiments
 
-Touch-capable dashboards send command `32` on the media channel:
+4. **Help & About**
+   - Usage guide
+   - About & Support
+     - Check for updates
+     - Version history
+     - Support the author
+     - Follow the author
+     - GitHub links
 
-```
-u16 action (1=down, 2/3=move) + u16 x + u16 y + u16 reserved + u32 timestamp + 6B padding
-```
+---
 
-Coordinates are normalized and forwarded to CarPlay's HID channel — the same path used by the browser and CarLife outputs. A finger is released after 50 ms without events; repeated `action=1` within 100 ms counts once (prevents `a` becoming `aa`).
+## Download & Install
 
-### Day / night
+Download the latest `HondaDash-unsigned.ipa` from [Releases](https://github.com/gcjer/HondaDash-iOS/releases/latest).
 
-Control command `0x10200` carries JSON:
+- Bundle ID: `com.gcjer.HondaDash`
+- App name: `HondaDash`
+- Requires iOS / iPadOS **16.0 – 18.x**, arm64
+- **iOS 26 is not supported** (the local CarPlay private receive path is broken on iOS 26)
+- Unsigned IPA: sign and install with Sideloadly / AltStore or a similar tool
+- MFi identity files are bundled in the IPA; no manual certificate import needed
 
-```json
-{"night": true}
-```
+### Upgrading from old CarWithin
 
-The app switches CarPlay to dark appearance accordingly.
+HondaDash is a new standalone project, not an in-place upgrade of CarWithin:
 
-### Fixes
+- Bundle ID changed from `com.gcjer.CarWithinWuyang` to `com.gcjer.HondaDash`
+- It cannot overwrite the old CarWithin app; it installs as a separate app
+- After installing, set up dashboard Wi-Fi again:
+  1. Join the dashboard / head-unit Wi-Fi in iPhone `Settings → Wi-Fi`
+  2. Open HondaDash `WiFi Settings` and select or add the matching Wi-Fi preset
+  3. Return to the home screen and tap `Start CarPlay`
+- Old CarWithin preferences, Wi-Fi presets and custom vehicle images are not migrated
+- If CarPlay pairing fails: `Settings → General → CarPlay → My Cars`, delete the old virtual vehicle entry and reconnect
 
-- Accept `fps=0` in media negotiation (dashboard leaves the rate to the phone)
-- Prepend 8 zero bytes to the first H.264 frame
-- Reply `+1` to unknown control commands (missing replies drop the link in 10–11 s)
-- Resend the last frame when the encoder fails (`-12903`) so the screen never goes black
-- `CVPixelBufferPool` + per-frame `autoreleasepool` (fixes a 5-minute jetsam crash)
-- Re-resolve the local IP before every reconnect (no more endless `49` after refuelling)
-
-## Download & install
-
-- Download `HondaDash-unsigned.ipa` from [Releases](https://github.com/gcjer/HondaDash-iOS/releases/latest)
-- Sideload with Sideloadly / AltStore — **the MFi accessory identity is already bundled**, no manual injection needed
-- Requires iOS / iPadOS 16.0 – 18.x, arm64. **iOS 26 is currently not supported** (the private CarPlay receive path stops working).
-- Trust the developer certificate after installing
+---
 
 ## Usage (Honda dashboard)
 
-1. Open the dashboard's phone-link / mirroring page and leave it waiting
+1. Open the phone-projection page on the dashboard and keep it waiting
 2. Join the dashboard Wi-Fi on the iPhone (`192.168.0.x` or `192.168.49.x`)
-3. Open CarWithin, choose output **本田 → 五羊新大洲本田**
-4. Tap **启动本机 CarPlay**
-5. Touch the dashboard once the picture appears
+3. Open HondaDash and confirm the matching network in `WiFi Settings`
+4. Return to the home screen and tap `Start CarPlay`
+5. Control CarPlay directly on the dashboard once video appears
 
-**Order matters**: start mirroring first, play Bluetooth audio afterwards. An A2DP route prevents the CarPlay session from establishing.
+> Start projection before playing Bluetooth music. A2DP routing can prevent the CarPlay session from establishing.
 
-### When the size looks wrong
-
-The first connection to a new dashboard learns its size. If the aspect ratio or frame rate looks off:
+### Size or placement mismatch
 
 ```
-画面 → 车机尺寸 → 或自定义: enter the reported resolution (e.g. 816x480)
+Settings → CarPlay & Vehicle → Display
+  Dashboard size: Auto / presets / custom
+  Placement: Top / Center / Bottom
 ```
 
-Or after switching dashboards use **画面 → 探测 → 清除学习记录** and reconnect once.
+- Accepted separators: `x`, `×`, `*`, `,`
+- Custom range 64–4096; dimensions are rounded down to even numbers
+- Stop and restart CarPlay after changing display settings
+- Use dashboard size probing or clear learned sizes after switching dashboards
 
-## Known issues
+---
 
-- **iOS 26 is not supported** — the private CarPlay receive path no longer works on iOS 26; please stay on iOS 16–18
-- **Some dashboards (e.g. SDH-C6FD90) never request frames** — they wait for the host to push, so the link times out after 10 s
-- **First launch after switching dashboards may reuse the old size** — clear the learned size first
-- **Bluetooth audio conflicts with mirroring** — start mirroring before playing music
-- **Dashboard IP other than `.1` must be entered manually**
-- **Some dashboards do not report buttons** — NWF125's ▲▼SET are not sent over PXC
+## Vehicle Catalog Updates
 
-## Other outputs
+The catalog lives in this repository:
 
-The upstream features are retained:
+```text
+docs/catalog/
+  manifest.json
+  wuyang-honda/models.json
+  wuyang-honda/images/*.png
+  sundiro-honda/models.json
+  sundiro-honda/images/*.png
+```
 
-- **Browser** — open the LAN page on any device, touches are sent back
-- **CarLife** — wireless CarLife head units
-- **AirPlay** — experimental
-- **Ninebot / Tailing / Zeeho / CFMOTO** dashboards (upstream adapters)
+The app reads `manifest.json` and per-brand model data from GitHub Pages, and downloads images on demand with a local cache. When the catalog `updatedAt` changes, the app clears stale cached images.
 
-See the upstream documentation for details.
+---
 
-## FAQ
+## Troubleshooting
 
-**CarPlay never starts (0x4301 retries, no SETUP)**
+**Stuck on connecting / no video after starting**
 
-The iPhone may still hold a stale pairing for this virtual accessory. Go to **Settings → General → CarPlay → My Cars**, swipe-delete any entry that looks like this app, then tap start again. The test dashboard reappears on the next launch.
+- Make sure the iPhone is connected to the dashboard Wi-Fi, not home Wi-Fi
+- Make sure the dashboard is on its projection waiting page
+- Verify the dashboard IP (usually the subnet `.1`)
 
-**App crashes on launch**
-Signing or trust is incomplete. Re-sideload, or trust the certificate under Settings → General → VPN & Device Management.
+**Home shows Instrument: Not connected**
 
-**Dashboard stuck on connecting**
-Make sure the dashboard is on its waiting page, the iPhone is really on the dashboard Wi-Fi, and the IP is correct.
+- Instrument status is probed every 5 seconds
+- On home Wi-Fi with no dashboard present, `Not connected` is expected
+- It changes to `Connected` after joining dashboard Wi-Fi and opening the dashboard projection page
 
-**Low frame rate**
-Check whether the render size matches the reported size (画面 → 车机尺寸). A mismatch scales every frame and drops to single-digit fps.
+**CarPlay does not start (0x4301 retries in logs)**
 
-**Touch feels laggy**
-Wi-Fi mirroring has an inherent 100–200 ms latency. Wired CarPlay is 20–50 ms.
+- Remove stale virtual accessory pairing records:
+- `Settings → General → CarPlay → My Cars`, delete entries related to this app, then retry
 
-## How it works & license
+**Stuttering video**
 
-The app acts as both the CarPlay sink and the dashboard accessory on one iPhone, re-encoding CarPlay video and pushing it over PXC.
+- Check that the rendering size matches the dashboard-reported resolution
+- Re-probe dashboard size and restart projection
 
-- Upstream: [xmz28/CarWithin](https://github.com/xmz28/CarWithin) (AGPL-3.0)
+**App crashes after install**
+
+- Signing or trust is incomplete; re-sideload
+- Or trust the developer certificate in `Settings → General → VPN & Device Management`
+
+**Update check fails**
+
+- Turn off `GitHub download acceleration` in `Settings → Background & Advanced` and retry
+- GitHub anonymous API rate limits may apply; retry later
+
+---
+
+## Build
+
+```bash
+# Generate the Xcode project
+python3 Tools/generate_project.py
+
+# Build unsigned iOS Release (requires macOS + Xcode)
+xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit \
+  -configuration Release -sdk iphoneos \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+GitHub Actions automatically:
+
+- Injects bundled MFi identity files from repository secrets
+- Generates the Xcode project
+- Builds unsigned arm64
+- Validates Bundle ID, version and MFi files
+- Packages `HondaDash-unsigned.ipa`
+
+Core protocol code lives in `Sources/TDSCarKitCore/`; app entry and UI live in `App/`.
+
+---
+
+## Credits & License
+
+HondaDash is a standalone project; parts of the protocol and design reference the open-source project [xmz28/CarWithin](https://github.com/xmz28/CarWithin) v1.0.6.
+
 - License: [AGPL-3.0](LICENSE)
-- Uses iOS private APIs; system updates may require re-adaptation
-
-## Author
-
-- GitHub: [gcjer](https://github.com/gcjer)
-- Douyin: 贝贝南瓜狗
-
-Please open an [Issue](https://github.com/gcjer/HondaDash-iOS/issues) with a diagnostics log (exportable from Settings → Diagnostics).
+- Original author: xmz28
+- HondaDash author: gcjer ｜ Douyin: 贝贝南瓜狗
+- Repository: <https://github.com/gcjer/HondaDash-iOS>
+- Issues: <https://github.com/gcjer/HondaDash-iOS/issues>
