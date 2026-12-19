@@ -1239,7 +1239,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         card.addSubview(vehicleArtView)
         let modelTrailing = modelRow.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16)
         NSLayoutConstraint.activate([
-            card.heightAnchor.constraint(equalToConstant: 238),
+            card.heightAnchor.constraint(equalToConstant: 250),
             topRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
             topRow.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -18),
             topRow.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
@@ -1250,11 +1250,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             statusBlock.trailingAnchor.constraint(lessThanOrEqualTo: vehicleArtView.leadingAnchor, constant: -6),
             statusBlock.topAnchor.constraint(equalTo: modelRow.bottomAnchor, constant: 8),
             statusBlock.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -10),
-            vehicleArtView.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -6),
+            vehicleArtView.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -4),
             vehicleArtView.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -4),
             vehicleArtView.topAnchor.constraint(greaterThanOrEqualTo: modelRow.bottomAnchor, constant: 2),
-            vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.45),
-            vehicleArtView.heightAnchor.constraint(equalToConstant: 136)
+            vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.54),
+            vehicleArtView.heightAnchor.constraint(equalToConstant: 145)
         ])
         return card
     }
@@ -1320,8 +1320,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         statusLabel.textColor = HomePalette.primaryText
         statusLabel.numberOfLines = 1
         statusLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.adjustsFontSizeToFitWidth = true
-        statusLabel.minimumScaleFactor = 0.75
+        statusLabel.adjustsFontSizeToFitWidth = false
         statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let topRow = UIStackView(arrangedSubviews: [statusDot, statusLabel])
         topRow.axis = .horizontal
@@ -1344,24 +1343,23 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func makeStatusRow(_ title: String, valueLabel: UILabel) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .systemFont(ofSize: 11, weight: .medium)
+        titleLabel.font = .systemFont(ofSize: 10.5, weight: .medium)
         titleLabel.textColor = HomePalette.secondaryText
         titleLabel.numberOfLines = 1
         titleLabel.setContentHuggingPriority(.required, for: .horizontal)
         titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        valueLabel.font = .systemFont(ofSize: 11, weight: .semibold)
+        valueLabel.font = .systemFont(ofSize: 10.5, weight: .semibold)
         valueLabel.textColor = HomePalette.primaryText
         valueLabel.textAlignment = .right
         valueLabel.numberOfLines = 1
         valueLabel.lineBreakMode = .byTruncatingTail
-        valueLabel.adjustsFontSizeToFitWidth = true
-        valueLabel.minimumScaleFactor = 0.65
+        valueLabel.adjustsFontSizeToFitWidth = false
         valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let row = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
         row.axis = .horizontal
         row.alignment = .firstBaseline
-        row.spacing = 6
-        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
+        row.spacing = 4
+        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 30).isActive = true
         return row
     }
 
