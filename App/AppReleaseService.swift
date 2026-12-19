@@ -65,7 +65,7 @@ struct IOSUpdateMetadata: Codable, Sendable {
     func validate(for release: AppRelease) throws {
         var specifiedRelease = release
         specifiedRelease.update = self
-        guard schemaVersion == 1, product == "CarWithin", platform == "ios", build > 0,
+        guard schemaVersion == 1, product == "HondaDash", platform == "ios", build > 0,
               ReleaseVersion(version) != nil, version == release.version, releaseTag == release.tag_name,
               ReleaseVersion(minimumOSVersion) != nil, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               sha256.count == 64, sha256.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
@@ -161,7 +161,7 @@ struct AppReleaseService {
     private func read(_ address: String) async throws -> (Data, HTTPURLResponse) {
         var request = URLRequest(url: URL(string: address)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("CarWithin-iOS", forHTTPHeaderField: "User-Agent")
+        request.setValue("HondaDash-iOS", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         try Task.checkCancellation()
         guard let http = response as? HTTPURLResponse else { throw ReleaseError.invalid }
