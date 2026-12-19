@@ -419,6 +419,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private let quickTitleLabel = UILabel()
     private let quickSubtitleLabel = UILabel()
     private let statusDot = UIView()
+    private let wifiStatusValueLabel = UILabel()
+    private let instrumentStatusValueLabel = UILabel()
+    private let playbackStatusValueLabel = UILabel()
     private var displaySizeRow: DashboardInfoRow?
     private var displayPositionRow: DashboardInfoRow?
     private var displayIconRow: DashboardInfoRow?
@@ -438,6 +441,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private lazy var pictureInPicture = CarPlayPictureInPicture(surface: videoSurface)
     private let keepAlive = BackgroundKeepAlive()
     private let keepAliveSwitch = UISwitch()
+    private let githubAccelerationSwitch = UISwitch()
     /// 详细日志：打开后协议层记录触摸、命令与 payload，便于用户自己导出反馈。
     private let verboseLogSwitch = UISwitch()
     /// 首次连接前的自动探测进行中（防重入）。
@@ -745,7 +749,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         transportProbeButton.addTarget(self, action: #selector(testSameDeviceTransport), for: .touchUpInside)
 
         buildDashboardUI()
-        statusLabel.onTextChange = { [weak self] _ in self?.refreshQuickConnectUI() }
+        statusLabel.onTextChange = { [weak self] _ in
+            self?.refreshQuickConnectUI()
+            self?.refreshConnectionStatusCard()
+        }
         receiver.onLog = { [weak self] in self?.log($0) }; bluetooth.onLog = { [weak self] in self?.log($0) }
         receiver.onControlConnected = { [weak self] in self?.sameDevice.didConnectControl() }
         receiver.onVideo = { [weak self] data, codec in
@@ -987,6 +994,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             makeHeaderView(),
             makeVehicleCard(),
             makeQuickConnectCard(),
+            makeConnectionStatusCard(),
             inlineVideoContainer,
             videoActions,
             controlBar,
@@ -1233,11 +1241,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             statusDot.widthAnchor.constraint(equalToConstant: 8),
             statusDot.heightAnchor.constraint(equalToConstant: 8)
         ])
-        let statusRow = UIStackView(arrangedSubviews: [statusDot, statusLabel])
-        statusRow.axis = .horizontal
-        statusRow.alignment = .center
-        statusRow.spacing = 8
-
         receiverPicker.isHidden = true
         var pickerConfig = UIButton.Configuration.tinted()
         pickerConfig.title = CWL("选择 iPad 接收端")
@@ -1252,9 +1255,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             quickTitleLabel,
             quickSubtitleLabel,
             startButton,
-            receiverPicker,
-            statusRow,
-            startupHint
+            receiverPicker
         ])
         stack.axis = .vertical
         stack.spacing = 12
@@ -1270,6 +1271,91 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -20)
         ])
         return card
+    }
+
+    private func makeConnectionStatusCard() -> UIView {
+        let card = GlassCardView(cornerRadius: 28)
+        let tap = UITapGestureRecognizer(target: self, action: #selector(openConnectionSettings))
+        card.addGestureRecognizer(tap)
+        card.isUserInteractionEnabled = true
+
+        statusDot.translatesAutoresizingMaskIntoConstraints = false
+        statusDot.layer.cornerRadius = 4
+        statusDot.backgroundColor = HomePalette.statusGreen
+        NSLayoutConstraint.activate([
+            statusDot.widthAnchor.constraint(equalToConstant: 8),
+            statusDot.heightAnchor.constraint(equalToConstant: 8)
+        ])
+        statusLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        statusLabel.textColor = HomePalette.primaryText
+        statusLabel.numberOfLines = 1
+        statusLabel.lineBreakMode = .byTruncatingTail
+        statusLabel.adjustsFontSizeToFitWidth = true
+        statusLabel.minimumScaleFactor = 0.75
+        statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let chevron = UIImageView(image: UIImage(systemName: "chevron.right",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)))
+        chevron.tintColor = HomePalette.tertiaryText
+        chevron.contentMode = .scaleAspectFit
+        chevron.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            chevron.widthAnchor.constraint(equalToConstant: 10),
+            chevron.heightAnchor.constraint(equalToConstant: 14)
+        ])
+        let topRow = UIStackView(arrangedSubviews: [statusDot, statusLabel, UIView(), chevron])
+        topRow.axis = .horizontal
+        topRow.alignment = .center
+        topRow.spacing = 8
+
+        let rows = UIStackView(arrangedSubviews: [
+            makeStatusRow(CWL("Wi-Fi"), valueLabel: wifiStatusValueLabel),
+            makeStatusRow(CWL("仪表"), valueLabel: instrumentStatusValueLabel),
+            makeStatusRow(CWL("投屏"), valueLabel: playbackStatusValueLabel)
+        ])
+        rows.axis = .vertical
+        rows.spacing = 7
+
+        let stack = UIStackView(arrangedSubviews: [makeCardEyebrow(CWL("车机状态")), topRow, rows, startupHint])
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.setCustomSpacing(12, after: topRow)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18)
+        ])
+        return card
+    }
+
+    private func makeStatusRow(_ title: String, valueLabel: UILabel) -> UIView {
+        let titleLabel = UILabel()
+        titleLabel.text = title
+        titleLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        titleLabel.textColor = HomePalette.secondaryText
+        titleLabel.numberOfLines = 1
+        titleLabel.setContentHuggingPriority(.required, for: .horizontal)
+        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        valueLabel.font = .systemFont(ofSize: 14, weight: .semibold)
+        valueLabel.textColor = HomePalette.primaryText
+        valueLabel.textAlignment = .right
+        valueLabel.numberOfLines = 1
+        valueLabel.lineBreakMode = .byTruncatingTail
+        valueLabel.adjustsFontSizeToFitWidth = true
+        valueLabel.minimumScaleFactor = 0.72
+        valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let row = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
+        row.axis = .horizontal
+        row.alignment = .firstBaseline
+        row.spacing = 12
+        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        return row
+    }
+
+    @objc private func openConnectionSettings() {
+        revealSettings()
     }
 
     private func makeDisplaySettingsCard() -> UIView {
@@ -1544,7 +1630,58 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         refreshHeader()
         refreshVehicleCard()
         refreshQuickConnectUI()
+        refreshConnectionStatusCard()
         refreshDisplaySummary()
+    }
+
+    private var statusInstrumentAddress: String? {
+        let typed = (cfmotoAddressField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !typed.isEmpty { return typed }
+        if let local = ReceiverConfiguration.wifiIPv4Address(), let gateway = PxcConnection.gateway(for: local) {
+            return gateway
+        }
+        if let local = ReceiverConfiguration.localIPv4Addresses().first, let gateway = PxcConnection.gateway(for: local) {
+            return gateway
+        }
+        return nil
+    }
+
+    private func refreshConnectionStatusCard() {
+        statusDot.backgroundColor = statusColor(for: statusLabel.text).resolvedColor(with: traitCollection)
+        if let preset = WiFiPresetStore.selected() {
+            wifiStatusValueLabel.text = preset.ssid
+        } else if let local = ReceiverConfiguration.wifiIPv4Address() {
+            wifiStatusValueLabel.text = CWL("未选择预设 · {1}", [local])
+        } else {
+            wifiStatusValueLabel.text = CWL("未选择 Wi-Fi")
+        }
+        if running {
+            if displayedVideo {
+                if outputMode == .honda, let address = statusInstrumentAddress {
+                    instrumentStatusValueLabel.text = CWL("已连接 · {1}", [address])
+                } else {
+                    instrumentStatusValueLabel.text = CWL("已连接")
+                }
+            } else {
+                instrumentStatusValueLabel.text = CWL("正在连接…")
+            }
+        } else if outputMode == .honda {
+            instrumentStatusValueLabel.text = statusInstrumentAddress.map { CWL("自动 · {1}", [$0]) } ?? CWL("未连接")
+        } else if outputMode == .browser {
+            instrumentStatusValueLabel.text = browserAddress.map { CWL("局域网 · {1}", [$0]) } ?? CWL("未连接 Wi-Fi")
+        } else {
+            instrumentStatusValueLabel.text = headUnitOutput.selectedTitle
+        }
+        if running, displayedVideo {
+            let plan = liveDisplay ?? planDisplay(for: targetScreen)
+            playbackStatusValueLabel.text = "\(plan.width)×\(plan.height) · \(plan.fps) FPS"
+        } else if waitingForNetwork {
+            playbackStatusValueLabel.text = CWL("等待网络…")
+        } else if running {
+            playbackStatusValueLabel.text = CWL("等待画面…")
+        } else {
+            playbackStatusValueLabel.text = CWL("未启动")
+        }
     }
 
     private func refreshHeader() {
@@ -1864,6 +2001,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         log(verboseLogSwitch.isOn ? CWL("详细日志已开启") : CWL("详细日志已关闭"))
     }
 
+    @objc private func githubAccelerationChanged() {
+        GitHubAcceleration.setEnabled(githubAccelerationSwitch.isOn)
+    }
     @objc private func keepAliveChanged() {
         UserDefaults.standard.set(keepAliveSwitch.isOn, forKey: "backgroundKeepAlive")
         if !keepAliveSwitch.isOn { keepAlive.stop() }
@@ -3156,6 +3296,8 @@ extension ReceiverViewController {
         pictureInPictureTiming.selectedSegmentIndex = defaults.object(forKey: "pictureInPictureTiming") as? Int ?? (legacyPiPEnabled ? 1 : 0)
         pictureInPictureTiming.addTarget(self, action: #selector(pictureInPictureTimingChanged), for: .valueChanged)
         keepAliveSwitch.isOn = defaults.object(forKey: "backgroundKeepAlive") as? Bool ?? true
+        githubAccelerationSwitch.isOn = GitHubAcceleration.isEnabled
+        githubAccelerationSwitch.addTarget(self, action: #selector(githubAccelerationChanged), for: .valueChanged)
         verboseLogSwitch.isOn = defaults.bool(forKey: DiagnosticLog.defaultsKey)
         verboseLogSwitch.addTarget(self, action: #selector(verboseLogChanged), for: .valueChanged)
         keepAliveSwitch.addTarget(self, action: #selector(keepAliveChanged), for: .valueChanged)
@@ -3589,6 +3731,7 @@ extension ReceiverViewController {
                     .externalLink(CWL("反馈与建议"), icon: ("bubble.left.and.bubble.right.fill", .systemBlue)) {
                         UIApplication.shared.open(URL(string: "https://v.wjx.cn/vm/e5IX6eZ.aspx")!)
                     },
+                    .control(CWL("GitHub 下载加速"), icon: ("bolt.horizontal.circle.fill", .systemGreen), githubAccelerationSwitch),
                     .page(CWL("关于"), icon: ("info.circle.fill", .systemGray)) { [unowned self] in self.aboutPage() }
                 ])
             ]

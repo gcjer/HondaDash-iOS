@@ -7,9 +7,12 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
     @Published private(set) var isDownloading = false
     @Published private(set) var file: URL?
     @Published var error: String?
-    private var session: URLSession?
-    private var task: URLSessionDownloadTask?
+    private var activeSession: URLSession?
+    private var activeTask: URLSessionDownloadTask?
     private var requestID: String?
+    private var urls: [URL] = []
+    private var urlIndex = 0
+    private var activeID = ""
     nonisolated let asset: AppRelease.Asset
 
     init(asset: AppRelease.Asset) { self.asset = asset }
@@ -20,27 +23,64 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
         file = nil
         progress = nil
         isDownloading = true
-        let identifier = UUID().uuidString
-        requestID = identifier
+        requestID = UUID().uuidString
+        urls = GitHubAcceleration.urls(for: asset.browser_download_url)
+        urlIndex = 0
+        startCurrentURL()
+    }
+
+    private func startCurrentURL() {
+        guard isDownloading, let requestID, urls.indices.contains(urlIndex) else {
+            fail(message: ReleaseError.missing.localizedDescription)
+            return
+        }
+        activeSession?.invalidateAndCancel()
+        let identifier = "\(requestID)#\(urlIndex)"
+        activeID = identifier
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 30
         configuration.timeoutIntervalForResource = 10 * 60
         let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
-        self.session = session
-        var request = URLRequest(url: asset.browser_download_url)
+        activeSession = session
+        var request = URLRequest(url: urls[urlIndex])
         request.setValue("HondaDash-iOS", forHTTPHeaderField: "User-Agent")
         let task = session.downloadTask(with: request)
         task.taskDescription = identifier
-        self.task = task
+        activeTask = task
         task.resume()
+    }
+
+    private func handleFailure(identifier: String, message: String?) {
+        guard isDownloading, activeID == identifier else { return }
+        urlIndex += 1
+        if urls.indices.contains(urlIndex) {
+            progress = nil
+            error = nil
+            startCurrentURL()
+        } else {
+            fail(message: message ?? ReleaseError.missing.localizedDescription)
+        }
+    }
+
+    private func fail(message: String) {
+        activeSession?.invalidateAndCancel()
+        activeSession = nil
+        activeTask = nil
+        urls = []
+        isDownloading = false
+        progress = nil
+        error = message
     }
 
     func cancel() {
         requestID = nil
-        task?.cancel()
-        session?.invalidateAndCancel()
-        task = nil
-        session = nil
+        activeID = ""
+        activeTask?.cancel()
+        activeSession?.invalidateAndCancel()
+        activeTask = nil
+        activeSession = nil
+        urls = []
+        urlIndex = 0
         isDownloading = false
         progress = nil
     }
@@ -48,26 +88,24 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                                 didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
                                 totalBytesExpectedToWrite: Int64) {
-        let identifier = downloadTask.taskDescription
+        let identifier = downloadTask.taskDescription ?? ""
         if totalBytesWritten > asset.size {
             downloadTask.cancel()
             Task { @MainActor [weak self] in
-                guard let self, self.requestID == identifier else { return }
-                self.error = ReleaseError.fileSize.localizedDescription
-                self.cancel()
+                self?.handleFailure(identifier: identifier, message: ReleaseError.fileSize.localizedDescription)
             }
             return
         }
         let amount = min(1, Double(totalBytesWritten) / Double(max(1, asset.size)))
         Task { @MainActor [weak self] in
-            guard let self, self.requestID == identifier else { return }
+            guard let self, self.isDownloading, self.activeID == identifier else { return }
             self.progress = amount
         }
     }
 
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                                 didFinishDownloadingTo location: URL) {
-        let identifier = downloadTask.taskDescription
+        let identifier = downloadTask.taskDescription ?? ""
         do {
             guard let response = downloadTask.response as? HTTPURLResponse else { throw ReleaseError.invalid }
             guard response.statusCode == 200 else { throw ReleaseError.response(response.statusCode) }
@@ -79,35 +117,36 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
             let destination = folder.appendingPathComponent(asset.name)
             try FileManager.default.moveItem(at: location, to: destination)
             Task { @MainActor [weak self] in
-                guard let self, self.requestID == identifier else {
+                guard let self, self.requestID != nil, self.activeID == identifier else {
                     try? FileManager.default.removeItem(at: folder)
                     return
                 }
                 self.file = destination
                 self.progress = 1
                 self.isDownloading = false
+                self.activeTask = nil
+                self.activeSession?.finishTasksAndInvalidate()
+                self.activeSession = nil
+                self.urls = []
             }
         } catch {
             let message = error.localizedDescription
             Task { @MainActor [weak self] in
-                guard let self, self.requestID == identifier else { return }
-                self.error = message
-                self.isDownloading = false
+                self?.handleFailure(identifier: identifier, message: message)
             }
         }
     }
 
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask,
                                 didCompleteWithError error: Error?) {
-        session.finishTasksAndInvalidate()
-        let identifier = task.taskDescription
+        let identifier = task.taskDescription ?? ""
         let message = error?.localizedDescription
-        Task { @MainActor [weak self] in
-            guard let self, self.requestID == identifier else { return }
-            self.isDownloading = false
-            self.task = nil
-            self.session = nil
-            if let message { self.error = message }
+        if error != nil {
+            Task { @MainActor [weak self] in
+                self?.handleFailure(identifier: identifier, message: message)
+            }
+        } else {
+            session.finishTasksAndInvalidate()
         }
     }
 }

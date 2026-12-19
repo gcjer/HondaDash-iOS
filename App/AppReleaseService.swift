@@ -159,16 +159,28 @@ struct AppReleaseService {
     }
 
     private func read(_ address: String) async throws -> (Data, HTTPURLResponse) {
-        var request = URLRequest(url: URL(string: address)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("HondaDash-iOS", forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await session.data(for: request)
-        try Task.checkCancellation()
-        guard let http = response as? HTTPURLResponse else { throw ReleaseError.invalid }
-        if http.statusCode == 404 { throw ReleaseError.missing }
-        guard http.statusCode == 200 else { throw ReleaseError.response(http.statusCode) }
-        guard data.count < 4 * 1024 * 1024 else { throw ReleaseError.invalid }
-        return (data, http)
+        guard let url = URL(string: address) else { throw ReleaseError.invalid }
+        var lastError: Error?
+        for target in GitHubAcceleration.urls(for: url) {
+            var request = URLRequest(url: target, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            request.setValue("HondaDash-iOS", forHTTPHeaderField: "User-Agent")
+            do {
+                let (data, response) = try await session.data(for: request)
+                try Task.checkCancellation()
+                guard let http = response as? HTTPURLResponse else { throw ReleaseError.invalid }
+                if http.statusCode == 404 { throw ReleaseError.missing }
+                guard http.statusCode == 200 else { throw ReleaseError.response(http.statusCode) }
+                guard data.count < 4 * 1024 * 1024 else { throw ReleaseError.invalid }
+                return (data, http)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                lastError = error
+                continue
+            }
+        }
+        throw lastError ?? ReleaseError.invalid
     }
 
     static func decoder() -> JSONDecoder {
