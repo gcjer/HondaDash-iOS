@@ -1246,6 +1246,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         card.addSubview(statusBlock)
         card.addSubview(vehicleArtView)
         let modelTrailing = modelRow.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16)
+        let statusWidth = statusBlock.widthAnchor.constraint(equalToConstant: 130)
+        statusWidth.priority = UILayoutPriority(750)
+        let artWidth = vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.52)
+        artWidth.priority = UILayoutPriority(749)
         NSLayoutConstraint.activate([
             card.heightAnchor.constraint(equalToConstant: 250),
             topRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
@@ -1262,8 +1266,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             vehicleArtView.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -4),
             vehicleArtView.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -4),
             vehicleArtView.topAnchor.constraint(greaterThanOrEqualTo: modelRow.bottomAnchor, constant: 2),
-            vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.54),
-            vehicleArtView.heightAnchor.constraint(equalToConstant: 145)
+            vehicleArtView.heightAnchor.constraint(equalToConstant: 145),
+            statusWidth,
+            artWidth
         ])
         return card
     }
@@ -1348,12 +1353,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func makeStatusRow(_ title: String, valueLabel: UILabel) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .systemFont(ofSize: 10.5, weight: .medium)
+        titleLabel.font = .systemFont(ofSize: 11, weight: .medium)
         titleLabel.textColor = HomePalette.secondaryText
         titleLabel.numberOfLines = 1
         titleLabel.setContentHuggingPriority(.required, for: .horizontal)
         titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        valueLabel.font = .systemFont(ofSize: 10.5, weight: .semibold)
+        valueLabel.font = .systemFont(ofSize: 11, weight: .semibold)
         valueLabel.textColor = HomePalette.primaryText
         valueLabel.textAlignment = .right
         valueLabel.numberOfLines = 1
@@ -1363,7 +1368,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         row.axis = .horizontal
         row.alignment = .firstBaseline
         row.spacing = 4
-        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 30).isActive = true
+        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 32).isActive = true
         return row
     }
 
@@ -1612,7 +1617,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     @objc private func openVehicleDisplaySettings() {
         openSettingsPage { [weak self] in
             guard let self else { return UIViewController() }
-            return self.vehicleDisplayPage()
+            return self.vehiclePage()
         }
     }
 
@@ -3668,7 +3673,7 @@ extension ReceiverViewController {
                     .guide(CWL("让 iPhone 加入 Wi-Fi"), icon: ("wifi", .systemBlue),
                            CWL("路由器、车机 Wi-Fi 或另一台手机的热点都可以。有网、没网都能投屏。运行 CarWithin 的 iPhone 需要实际加入 Wi-Fi，自己开热点不能代替这一步。")),
                     .guide(CWL("选择同名预设"), icon: ("list.bullet", .systemBlue),
-                           CWL("回到 CarWithin，在「Wi-Fi 预设」选择刚连的网络。第一次用，在「Wi-Fi 与网络」添加。"))
+                           CWL("回到 CarWithin，在「WiFi 设置」选择刚连的网络。第一次用，在「WiFi 设置」添加。"))
                 ]),
                 SettingsSection(CWL("2. 选一种输出"), [
                     .guide(CWL("浏览器"), icon: ("globe", .systemTeal),
@@ -3786,26 +3791,28 @@ extension ReceiverViewController {
 
     fileprivate func rootSettingsPage() -> SettingsPageController {
         page(CWL("设置")) { [unowned self] in
-            var connection: [SettingsRow] = []
-            if needsNetworkDetails {
-                connection.append(.page(CWL("Wi-Fi 与网络"), icon: ("wifi", .systemBlue), detail: { [unowned self] in
-                    self.running || self.waitingForNetwork ? nil : CWL("添加")
-                }) { [unowned self] in self.wifiForm(adding: true) })
-            }
-            connection.append(.page(CWL("Wi-Fi 预设"), icon: ("list.bullet", .systemBlue), detail: { WiFiPresetStore.selected()?.ssid ?? CWL("未选择") }) { [unowned self] in self.presetsPage() })
-            connection.append(.control(CWL("当前输出"), icon: ("point.3.connected.trianglepath.dotted", .systemIndigo), headUnitOutput))
-            connection.append(.page(CWL("输出设置"), icon: ("slider.horizontal.3", .systemGray)) { [unowned self] in self.headUnitPage() })
+            var connection: [SettingsRow] = [
+                .control(CWL("当前输出"), icon: ("point.3.connected.trianglepath.dotted", .systemIndigo), headUnitOutput),
+                .page(CWL("输出设置"), icon: ("slider.horizontal.3", .systemGray)) { [unowned self] in self.headUnitPage() },
+                .action(CWL("Wi-Fi 与网络"), icon: ("wifi", .systemBlue), detail: { WiFiPresetStore.selected()?.ssid ?? CWL("未选择") }) { [unowned self] in
+                    self.selectTab(1)
+                }
+            ]
             if outputMode == .browser {
                 connection.append(.page(CWL("HTTPS 设置"), icon: ("lock.shield", .systemBlue)) { [unowned self] in self.httpsSettingsPage() })
             }
+            let vehicleDetail: String = {
+                let profile = VehicleProfileStore.profile(defaults: self.defaultVehicleProfile)
+                return [profile.brand, profile.model].filter { !$0.isEmpty }.joined(separator: " ")
+            }()
             return [
                 SettingsSection(CWL("连接与输出"), connection),
-                SettingsSection("CarPlay", [
+                SettingsSection(CWL("CarPlay 与车辆"), [
                     .page(CWL("画面"), icon: ("rectangle.on.rectangle", .systemGreen), detail: { [unowned self] in
                         if self.outputMode.zeehoProfile.map({ $0 != .zeeho62 }) == true || (self.outputMode.motorcycleProfile != nil && self.outputMode.motorcycleProfile?.transport != .thinkerRide) { return "跟随仪表上报尺寸" }
                         return self.outputMode.usesInstrumentWiFi ? CWL("仪表固定尺寸") : self.followsCarScreen ? CWL("跟随车机") : self.resolutionControl.selectedTitle.components(separatedBy: "（").first
                     }) { [unowned self] in self.displayPage() },
-                    .control(CWL("CarPlay 外观"), icon: ("circle.lefthalf.filled", .systemBlue), appearanceControl),
+                    .page(CWL("车辆"), icon: ("car.fill", .systemTeal), detail: { vehicleDetail }) { [unowned self] in self.vehiclePage() },
                     .page(CWL("声音"), icon: ("speaker.wave.2.fill", .systemOrange), detail: { [unowned self] in
                         switch self.soundOutput {
                         case .carWithin: return CWL("接收设备播放")
@@ -3814,28 +3821,17 @@ extension ReceiverViewController {
                         }
                     }) { [unowned self] in self.soundPage() },
                     .control(CWL("驾驶位"), icon: ("steeringwheel", .systemTeal), driveControl),
-                    .page(CWL("车辆"), icon: ("car.fill", .systemTeal)) { [unowned self] in self.vehiclePage() },
-                    .page(CWL("首页车辆卡片"), icon: ("car.side.fill", .systemBlue), detail: { [unowned self] in
-                        let profile = VehicleProfileStore.profile(defaults: self.defaultVehicleProfile)
-                        return [profile.brand, profile.model].filter { !$0.isEmpty }.joined(separator: " ")
-                    }) { [unowned self] in self.vehicleDisplayPage() }
+                    .control(CWL("CarPlay 外观"), icon: ("circle.lefthalf.filled", .systemBlue), appearanceControl)
                 ]),
-                SettingsSection(CWL("后台与画中画"), footer: CWL("锁屏前，请在 iPhone「设置 › 通用 › CarPlay › CarWithin」中打开「锁定时允许 CarPlay」。后台运行会增加耗电。画中画仅显示实时画面。离开 App 时自动开启需打开 iPhone「设置 › 通用 › 画中画」中的自动选项。"), [
+                SettingsSection(CWL("后台与高级"), footer: CWL("锁屏前，请在 iPhone「设置 › 通用 › CarPlay › HondaDash」中打开「锁定时允许 CarPlay」。后台运行会增加耗电。画中画仅显示实时画面。离开 App 时自动开启需打开 iPhone「设置 › 通用 › 画中画」中的自动选项。"), [
                     .control(CWL("锁屏与后台继续运行"), icon: ("lock.fill", .systemPurple), keepAliveSwitch),
-                    .control(CWL("画中画开启时机"), icon: ("pip.fill", .systemIndigo), pictureInPictureTiming)
-                ]),
-                SettingsSection(CWL("帮助与支持"), [
-                    .page(CWL("使用说明"), icon: ("book.fill", .systemOrange)) { [unowned self] in self.usagePage() },
-                    .page(CWL("支持作者"), icon: ("cup.and.saucer.fill", .systemPink)) { DonateViewController() },
-                    .externalLink(CWL("关注作者"), icon: ("heart.fill", .systemRed), detail: CWL("抖音")) {
-                        UIApplication.shared.open(Self.authorURL)
-                    },
-                    .page(CWL("诊断与实验"), icon: ("stethoscope", .systemTeal)) { [unowned self] in self.diagnosticsPage() },
-                    .externalLink(CWL("反馈与建议"), icon: ("bubble.left.and.bubble.right.fill", .systemBlue)) {
-                        UIApplication.shared.open(URL(string: "https://v.wjx.cn/vm/e5IX6eZ.aspx")!)
-                    },
+                    .control(CWL("画中画开启时机"), icon: ("pip.fill", .systemIndigo), pictureInPictureTiming),
                     .control(CWL("GitHub 下载加速"), icon: ("bolt.horizontal.circle.fill", .systemGreen), githubAccelerationSwitch),
-                    .page(CWL("关于"), icon: ("info.circle.fill", .systemGray)) { [unowned self] in self.aboutPage() }
+                    .page(CWL("诊断与实验"), icon: ("stethoscope", .systemTeal)) { [unowned self] in self.diagnosticsPage() }
+                ]),
+                SettingsSection(CWL("帮助与关于"), [
+                    .page(CWL("使用说明"), icon: ("book.fill", .systemOrange)) { [unowned self] in self.usagePage() },
+                    .page(CWL("关于与支持"), icon: ("info.circle.fill", .systemGray)) { [unowned self] in self.aboutPage() }
                 ])
             ]
         }
@@ -4057,10 +4053,12 @@ extension ReceiverViewController {
     fileprivate func vehiclePage() -> SettingsPageController {
         page(CWL("车辆")) { [unowned self] in
             var sections: [SettingsSection] = []
+            var carPlayVehicle: [SettingsRow] = []
             if modeControl.selectedSegmentIndex != 2 {
-                sections.append(SettingsSection(footer: CWL("车辆名称显示在 iPhone 的 CarPlay 车辆列表中。"), [
-                    .field(CWL("车辆名称"), nameField, placeholder: "Honda")
-                ]))
+                carPlayVehicle.append(.field(CWL("车辆名称"), nameField, placeholder: "Honda"))
+            }
+            if !carPlayVehicle.isEmpty {
+                sections.append(SettingsSection(footer: CWL("车辆名称显示在 iPhone 的 CarPlay 车辆列表中。"), carPlayVehicle))
             }
             var button: [SettingsRow] = [.control(CWL("显示车辆按钮"), icon: ("car.side.fill", .systemTeal), carButtonSwitch)]
             if let data = customVehicleIcon ?? Self.carButtonIcon, let image = UIImage(data: data) {
@@ -4089,8 +4087,38 @@ extension ReceiverViewController {
                     })
                 }
             }
-            let footer = running ? CWL("停止 CarPlay 后可更换图标。") : CWL("图片会居中裁成正方形，下次启动 CarPlay 时生效。")
-            sections.append(SettingsSection(CWL("CarPlay 车辆按钮"), footer: footer, button))
+            let buttonFooter = running ? CWL("停止 CarPlay 后可更换图标。") : CWL("图片会居中裁成正方形，下次启动 CarPlay 时生效。")
+            sections.append(SettingsSection(CWL("CarPlay 车辆按钮"), footer: buttonFooter, button))
+
+            let profile = VehicleProfileStore.profile(defaults: self.defaultVehicleProfile)
+            let imageDetail = VehicleProfileStore.imageSourceDescription
+            sections.append(SettingsSection(CWL("首页车辆卡片"), footer: CWL("默认显示 Honda 标志；可从相册选择自己的车图，或从 GitHub 官方车型库选择五羊本田 / 新大洲本田车型。"), [
+                .info(CWL("当前图片"), imageDetail),
+                .action(CWL("使用默认 Honda 标志"), icon: ("car.side.fill", .systemBlue)) { [unowned self] in
+                    VehicleProfileStore.resetImageToDefault()
+                    self.refreshHomeUI()
+                    self.reloadVisibleSettings()
+                },
+                .action(CWL("从相册选择车型图片"), icon: ("photo", .systemBlue)) { [unowned self] in
+                    self.pickVehicleHeroImage()
+                },
+                .action(CWL("从官方车型库选择"), icon: ("globe", .systemTeal)) { [unowned self] in
+                    self.openVehicleCatalog()
+                }
+            ]))
+            sections.append(SettingsSection(CWL("展示信息"), footer: CWL("仅用于首页车辆卡片展示，不影响实际投屏和车机连接。"), [
+                self.vehicleProfileRow(CWL("品牌 / 车系"), value: profile.brand, placeholder: "本田") { profile, value in profile.brand = value },
+                self.vehicleProfileRow(CWL("车型"), value: profile.model, placeholder: "全适配") { profile, value in profile.model = value },
+                self.vehicleProfileRow(CWL("颜色"), value: profile.color, placeholder: "星夜黑") { profile, value in profile.color = value },
+                self.vehicleProfileRow(CWL("年份"), value: profile.year, placeholder: "2026") { profile, value in profile.year = value }
+            ]))
+            sections.append(SettingsSection([
+                .action(CWL("恢复默认展示"), icon: ("arrow.counterclockwise", .systemBlue)) { [unowned self] in
+                    VehicleProfileStore.reset()
+                    self.refreshHomeUI()
+                    self.reloadVisibleSettings()
+                }
+            ]))
             return sections
         }
     }
@@ -4108,42 +4136,6 @@ extension ReceiverViewController {
             self.reloadVisibleSettings()
         }, for: .editingDidEnd)
         return .field(title, field, placeholder: placeholder)
-    }
-
-    fileprivate func vehicleDisplayPage() -> SettingsPageController {
-        page(CWL("首页车辆卡片")) { [unowned self] in
-            let profile = VehicleProfileStore.profile(defaults: self.defaultVehicleProfile)
-            let imageDetail = VehicleProfileStore.imageSourceDescription
-            return [
-                SettingsSection(CWL("车型图片"), footer: CWL("默认显示 Honda 标志；可从相册选择自己的车图，或从 GitHub 官方车型库选择五羊本田 / 新大洲本田车型。"), [
-                    .info(CWL("当前图片"), imageDetail),
-                    .action(CWL("使用默认 Honda 标志"), icon: ("car.side.fill", .systemBlue)) { [unowned self] in
-                        VehicleProfileStore.resetImageToDefault()
-                        self.refreshHomeUI()
-                        self.reloadVisibleSettings()
-                    },
-                    .action(CWL("从相册选择车型图片"), icon: ("photo", .systemBlue)) { [unowned self] in
-                        self.pickVehicleHeroImage()
-                    },
-                    .action(CWL("从官方车型库选择"), icon: ("globe", .systemTeal)) { [unowned self] in
-                        self.openVehicleCatalog()
-                    }
-                ]),
-                SettingsSection(CWL("展示信息"), footer: CWL("仅用于首页车辆卡片展示，不影响实际投屏和车机连接。"), [
-                    self.vehicleProfileRow(CWL("品牌 / 车系"), value: profile.brand, placeholder: "本田") { profile, value in profile.brand = value },
-                    self.vehicleProfileRow(CWL("车型"), value: profile.model, placeholder: "全适配") { profile, value in profile.model = value },
-                    self.vehicleProfileRow(CWL("颜色"), value: profile.color, placeholder: "星夜黑") { profile, value in profile.color = value },
-                    self.vehicleProfileRow(CWL("年份"), value: profile.year, placeholder: "2026") { profile, value in profile.year = value }
-                ]),
-                SettingsSection([
-                    .action(CWL("恢复默认展示"), icon: ("arrow.counterclockwise", .systemBlue)) { [unowned self] in
-                        VehicleProfileStore.reset()
-                        self.refreshHomeUI()
-                        self.reloadVisibleSettings()
-                    }
-                ])
-            ]
-        }
     }
 
     private func pickVehicleHeroImage() {
@@ -4765,7 +4757,7 @@ extension ReceiverViewController {
     }
 
     fileprivate func aboutPage() -> SettingsPageController {
-        page(CWL("关于")) { [unowned self] in
+        page(CWL("关于与支持")) { [unowned self] in
             [
                 SettingsSection([.view(self.aboutIdentityCard())]),
                 SettingsSection(CWL("本分支"), [

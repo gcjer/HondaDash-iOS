@@ -22760,6 +22760,125 @@
           }
         }
       }
+    },
+    "回到 CarWithin，在「WiFi 设置」选择刚连的网络。第一次用，在「WiFi 设置」添加。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return to CarWithin and choose the network in Wi-Fi Settings. Add it in Wi-Fi Settings the first time."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回到 CarWithin，在「WiFi 设置」选择刚连的网络。第一次用，在「WiFi 设置」添加。"
+          }
+        }
+      }
+    },
+    "CarPlay 与车辆" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay & Vehicle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CarPlay 与车辆"
+          }
+        }
+      }
+    },
+    "后台与高级" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background & Advanced"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台与高级"
+          }
+        }
+      }
+    },
+    "帮助与关于" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help & About"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帮助与关于"
+          }
+        }
+      }
+    },
+    "关于与支持" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About & Support"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于与支持"
+          }
+        }
+      }
+    },
+    "锁屏前，请在 iPhone「设置 › 通用 › CarPlay › HondaDash」中打开「锁定时允许 CarPlay」。后台运行会增加耗电。画中画仅显示实时画面。离开 App 时自动开启需打开 iPhone「设置 › 通用 › 画中画」中的自动选项。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before locking, enable \"Allow CarPlay While Locked\" in iPhone Settings > General > CarPlay > HondaDash. Background running increases battery use. Picture-in-Picture shows live video only; enable automatic PiP in iPhone Settings > General > Picture-in-Picture when leaving the app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "锁屏前，请在 iPhone「设置 › 通用 › CarPlay › HondaDash」中打开「锁定时允许 CarPlay」。后台运行会增加耗电。画中画仅显示实时画面。离开 App 时自动开启需打开 iPhone「设置 › 通用 › 画中画」中的自动选项。"
+          }
+        }
+      }
+    },
+    "维护者尚未上传收款码。你可以通过下方联系方式联系作者获取。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The maintainer has not uploaded payment codes yet. Contact the author using the details below."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "维护者尚未上传收款码。你可以通过下方联系方式联系作者获取。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

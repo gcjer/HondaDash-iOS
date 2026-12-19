@@ -61,7 +61,7 @@ final class DonateViewController: UIViewController {
         }
         if loadImage(named: "donate") == nil, loadImage(named: "donate-alipay") == nil {
             stack.addArrangedSubview(card(title: CWL("收款方式"),
-                body: CWL("维护者尚未上传收款码。你可以通过下方「反馈与建议」联系作者获取。")))
+                body: CWL("维护者尚未上传收款码。你可以通过下方联系方式联系作者获取。")))
         }
 
         // 非金钱支持

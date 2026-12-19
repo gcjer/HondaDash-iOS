@@ -4,7 +4,7 @@
 >
 > - 作者：**gcjer** ｜ 抖音：**贝贝南瓜狗**
 > - 包名：`com.gcjer.HondaDash`
-> - 当前版本：**0.1.6（构建 9）**
+> - 当前版本：**0.1.7（构建 10）**
 > - 原项目：https://github.com/xmz28/CarWithin
 
 [English](README.en.md) · **简体中文**
