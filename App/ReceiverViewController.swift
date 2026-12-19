@@ -314,6 +314,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private let cfmotoCard = UIStackView()
     private let cfmotoCardStatus = UILabel()
     private let cfmotoStatus = StatusLabel()
+    private var cfmotoOutputConnected = false
+    private var cfmotoOutputProjecting = false
+    private var cfmotoOutputConnecting = false
     private let cfmotoAddressField = UITextField()
     private let instrumentAutoStartSwitch = UISwitch()
     private var instrumentAutoStartTimer: Timer?
@@ -354,6 +357,24 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func updateCfmotoStatus(_ message: String) {
         cfmotoStatus.text = message
         cfmotoCardStatus.text = message
+        if message.contains("正在投屏") {
+            cfmotoOutputConnected = true
+            cfmotoOutputProjecting = true
+            cfmotoOutputConnecting = false
+        } else if message.contains("仪表已连接") {
+            cfmotoOutputConnected = true
+            cfmotoOutputProjecting = false
+            cfmotoOutputConnecting = false
+        } else if message.contains("正在连接") || message.contains("正在推流") {
+            cfmotoOutputConnected = false
+            cfmotoOutputProjecting = false
+            cfmotoOutputConnecting = true
+        } else if message.contains("断开") || message.contains("持续连接失败") || message.contains("已停止") || message.contains("等待启动") {
+            cfmotoOutputConnected = false
+            cfmotoOutputProjecting = false
+            cfmotoOutputConnecting = false
+        }
+        refreshConnectionStatusCard()
     }
     private let ninebotCard = UIStackView()
     private var ninebotCardInstructions: UILabel?
@@ -1620,18 +1641,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         refreshDisplaySummary()
     }
 
-    private var statusInstrumentAddress: String? {
-        let typed = (cfmotoAddressField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !typed.isEmpty { return typed }
-        if let local = ReceiverConfiguration.wifiIPv4Address(), let gateway = PxcConnection.gateway(for: local) {
-            return gateway
-        }
-        if let local = ReceiverConfiguration.localIPv4Addresses().first, let gateway = PxcConnection.gateway(for: local) {
-            return gateway
-        }
-        return nil
-    }
-
     private func refreshConnectionStatusCard() {
         statusDot.backgroundColor = statusColor(for: statusLabel.text).resolvedColor(with: traitCollection)
         if let preset = WiFiPresetStore.selected() {
@@ -1641,26 +1650,31 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         } else {
             wifiStatusValueLabel.text = CWL("未选择 Wi-Fi")
         }
-        if running {
-            instrumentStatusValueLabel.text = displayedVideo ? CWL("已连接") : CWL("正在连接…")
-        } else if outputMode == .honda {
-            if instrumentStatusProbing && !instrumentStatusChecked {
-                instrumentStatusValueLabel.text = CWL("检测中…")
-            } else if instrumentStatusConnected {
+        if outputMode == .honda {
+            if cfmotoOutputConnected || instrumentStatusConnected {
                 instrumentStatusValueLabel.text = CWL("已连接")
+            } else if instrumentStatusProbing && !instrumentStatusChecked {
+                instrumentStatusValueLabel.text = CWL("检测中…")
             } else {
                 instrumentStatusValueLabel.text = CWL("未连接")
             }
         } else {
             instrumentStatusValueLabel.text = CWL("不适用")
         }
-        if running, displayedVideo {
-            let plan = liveDisplay ?? planDisplay(for: targetScreen)
-            playbackStatusValueLabel.text = "\(plan.width)×\(plan.height) · \(plan.fps) FPS"
+        if running, outputMode == .honda {
+            if cfmotoOutputProjecting {
+                let state = cfmotoStatus.text ?? ""
+                let parts = state.components(separatedBy: " · ")
+                playbackStatusValueLabel.text = parts.count >= 2 ? CWL("正在投屏 · {1}", [parts[1]]) : CWL("正在投屏")
+            } else if cfmotoOutputConnected {
+                playbackStatusValueLabel.text = CWL("等待画面")
+            } else {
+                playbackStatusValueLabel.text = CWL("未投屏")
+            }
+        } else if running {
+            playbackStatusValueLabel.text = displayedVideo ? CWL("正在投屏") : CWL("等待画面")
         } else if waitingForNetwork {
             playbackStatusValueLabel.text = CWL("等待网络…")
-        } else if running {
-            playbackStatusValueLabel.text = CWL("等待画面…")
         } else {
             playbackStatusValueLabel.text = CWL("未启动")
         }
@@ -2924,7 +2938,13 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func probeInstrumentStatus() {
         guard outputMode == .honda, modeControl.selectedSegmentIndex == 1,
               UIApplication.shared.applicationState == .active,
-              !running, !waitingForNetwork, !instrumentStatusProbing else { return }
+              !waitingForNetwork, !instrumentStatusProbing else { return }
+        if cfmotoOutputConnected {
+            instrumentStatusChecked = true
+            instrumentStatusConnected = true
+            refreshConnectionStatusCard()
+            return
+        }
         guard let endpoint = instrumentAutoStartEndpoint() else {
             instrumentStatusChecked = true
             instrumentStatusConnected = false

@@ -4,7 +4,7 @@
 >
 > - Author: **gcjer** ｜ Douyin: **贝贝南瓜狗**
 > - Bundle ID: `com.gcjer.HondaDash`
-> - Version: **0.1.3 (build 6)**
+> - Version: **0.1.4 (build 7)**
 > - Upstream: https://github.com/xmz28/CarWithin
 
 [English](README.en.md) · **简体中文**
