@@ -994,7 +994,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             makeHeaderView(),
             makeVehicleCard(),
             makeQuickConnectCard(),
-            makeConnectionStatusCard(),
             inlineVideoContainer,
             videoActions,
             controlBar,
@@ -1204,8 +1203,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         modelRow.translatesAutoresizingMaskIntoConstraints = false
 
         vehicleArtView.translatesAutoresizingMaskIntoConstraints = false
+        let statusBlock = makeVehicleStatusStack()
+        statusBlock.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(topRow)
         card.addSubview(modelRow)
+        card.addSubview(statusBlock)
         card.addSubview(vehicleArtView)
         let modelTrailing = modelRow.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16)
         NSLayoutConstraint.activate([
@@ -1216,10 +1218,14 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             modelRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
             modelTrailing,
             modelRow.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 10),
+            statusBlock.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
+            statusBlock.trailingAnchor.constraint(lessThanOrEqualTo: vehicleArtView.leadingAnchor, constant: -6),
+            statusBlock.topAnchor.constraint(equalTo: modelRow.bottomAnchor, constant: 8),
+            statusBlock.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -10),
             vehicleArtView.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -6),
             vehicleArtView.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -4),
             vehicleArtView.topAnchor.constraint(greaterThanOrEqualTo: modelRow.bottomAnchor, constant: 2),
-            vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.66),
+            vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.45),
             vehicleArtView.heightAnchor.constraint(equalToConstant: 136)
         ])
         return card
@@ -1255,7 +1261,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             quickTitleLabel,
             quickSubtitleLabel,
             startButton,
-            receiverPicker
+            receiverPicker,
+            startupHint
         ])
         stack.axis = .vertical
         stack.spacing = 12
@@ -1273,39 +1280,25 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         return card
     }
 
-    private func makeConnectionStatusCard() -> UIView {
-        let card = GlassCardView(cornerRadius: 28)
-        let tap = UITapGestureRecognizer(target: self, action: #selector(openConnectionSettings))
-        card.addGestureRecognizer(tap)
-        card.isUserInteractionEnabled = true
-
+    private func makeVehicleStatusStack() -> UIView {
         statusDot.translatesAutoresizingMaskIntoConstraints = false
-        statusDot.layer.cornerRadius = 4
+        statusDot.layer.cornerRadius = 3.5
         statusDot.backgroundColor = HomePalette.statusGreen
         NSLayoutConstraint.activate([
-            statusDot.widthAnchor.constraint(equalToConstant: 8),
-            statusDot.heightAnchor.constraint(equalToConstant: 8)
+            statusDot.widthAnchor.constraint(equalToConstant: 7),
+            statusDot.heightAnchor.constraint(equalToConstant: 7)
         ])
-        statusLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        statusLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         statusLabel.textColor = HomePalette.primaryText
         statusLabel.numberOfLines = 1
         statusLabel.lineBreakMode = .byTruncatingTail
         statusLabel.adjustsFontSizeToFitWidth = true
         statusLabel.minimumScaleFactor = 0.75
         statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.right",
-            withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)))
-        chevron.tintColor = HomePalette.tertiaryText
-        chevron.contentMode = .scaleAspectFit
-        chevron.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            chevron.widthAnchor.constraint(equalToConstant: 10),
-            chevron.heightAnchor.constraint(equalToConstant: 14)
-        ])
-        let topRow = UIStackView(arrangedSubviews: [statusDot, statusLabel, UIView(), chevron])
+        let topRow = UIStackView(arrangedSubviews: [statusDot, statusLabel])
         topRow.axis = .horizontal
         topRow.alignment = .center
-        topRow.spacing = 8
+        topRow.spacing = 6
 
         let rows = UIStackView(arrangedSubviews: [
             makeStatusRow(CWL("Wi-Fi"), valueLabel: wifiStatusValueLabel),
@@ -1313,49 +1306,35 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             makeStatusRow(CWL("投屏"), valueLabel: playbackStatusValueLabel)
         ])
         rows.axis = .vertical
-        rows.spacing = 7
-
-        let stack = UIStackView(arrangedSubviews: [makeCardEyebrow(CWL("车机状态")), topRow, rows, startupHint])
+        rows.spacing = 4
+        let stack = UIStackView(arrangedSubviews: [topRow, rows])
         stack.axis = .vertical
-        stack.spacing = 10
-        stack.setCustomSpacing(12, after: topRow)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        card.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
-            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
-            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18)
-        ])
-        return card
+        stack.spacing = 7
+        return stack
     }
 
     private func makeStatusRow(_ title: String, valueLabel: UILabel) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        titleLabel.font = .systemFont(ofSize: 11, weight: .medium)
         titleLabel.textColor = HomePalette.secondaryText
         titleLabel.numberOfLines = 1
         titleLabel.setContentHuggingPriority(.required, for: .horizontal)
         titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        valueLabel.font = .systemFont(ofSize: 14, weight: .semibold)
+        valueLabel.font = .systemFont(ofSize: 11, weight: .semibold)
         valueLabel.textColor = HomePalette.primaryText
         valueLabel.textAlignment = .right
         valueLabel.numberOfLines = 1
         valueLabel.lineBreakMode = .byTruncatingTail
         valueLabel.adjustsFontSizeToFitWidth = true
-        valueLabel.minimumScaleFactor = 0.72
+        valueLabel.minimumScaleFactor = 0.65
         valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let row = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
         row.axis = .horizontal
         row.alignment = .firstBaseline
-        row.spacing = 12
-        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        row.spacing = 6
+        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
         return row
-    }
-
-    @objc private func openConnectionSettings() {
-        revealSettings()
     }
 
     private func makeDisplaySettingsCard() -> UIView {
