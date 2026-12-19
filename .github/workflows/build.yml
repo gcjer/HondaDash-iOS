@@ -11,6 +11,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: 导入内置 MFi 身份
+        env:
+          MFI_CERT_P7B_BASE64: ${{ secrets.MFI_CERT_P7B_BASE64 }}
+          MFI_LEAF_CER_BASE64: ${{ secrets.MFI_LEAF_CER_BASE64 }}
+          MFI_PRIVATE_X963_BASE64: ${{ secrets.MFI_PRIVATE_X963_BASE64 }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib
+          values = {
+              "certificate.p7b": os.environ.get("MFI_CERT_P7B_BASE64", "").strip(),
+              "leaf.cer": os.environ.get("MFI_LEAF_CER_BASE64", "").strip(),
+              "private.x963": os.environ.get("MFI_PRIVATE_X963_BASE64", "").strip(),
+          }
+          if not any(values.values()):
+              print("MFi secrets not configured; building without bundled identity")
+              raise SystemExit(0)
+          if not all(values.values()):
+              raise SystemExit("MFi secrets incomplete")
+          out = pathlib.Path("App/BundledIdentity")
+          out.mkdir(parents=True, exist_ok=True)
+          for name, value in values.items():
+              target = out / name
+              target.write_bytes(base64.b64decode(value))
+              print(name, target.stat().st_size)
+          PY
+
       - name: 生成 Xcode 工程
         run: python3 Tools/generate_project.py
 
@@ -38,13 +64,13 @@ jobs:
           mkdir -p build/Payload
           APP=$(find build/source/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
           cp -R "$APP" build/Payload/
-          cd build && zip -qry CarWithin-unsigned.ipa Payload
-          ls -lh CarWithin-unsigned.ipa
+          cd build && zip -qry HondaDash-unsigned.ipa Payload
+          ls -lh HondaDash-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CarWithin-unsigned-ipa
-          path: build/CarWithin-unsigned.ipa
+          name: HondaDash-unsigned-ipa
+          path: build/HondaDash-unsigned.ipa
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4

@@ -1136,14 +1136,15 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
         vehicleBrandLabel.font = .systemFont(ofSize: 16, weight: .semibold)
         vehicleBrandLabel.textColor = HomePalette.secondaryText
-        vehicleModelLabel.font = .systemFont(ofSize: 36, weight: .heavy)
+        vehicleBrandLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        vehicleModelLabel.font = .systemFont(ofSize: 32, weight: .heavy)
         vehicleModelLabel.textColor = HomePalette.primaryText
         vehicleModelLabel.numberOfLines = 1
-        vehicleModelLabel.adjustsFontSizeToFitWidth = true
-        vehicleModelLabel.minimumScaleFactor = 0.58
-        vehicleModelLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        vehicleModelLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        vehicleModelLabel.setContentHuggingPriority(.required, for: .horizontal)
         vehicleYearLabel.font = .systemFont(ofSize: 15, weight: .semibold)
         vehicleYearLabel.textColor = HomePalette.tertiaryText
+        vehicleYearLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         let modelRow = UIStackView(arrangedSubviews: [vehicleBrandLabel, vehicleModelLabel, vehicleYearLabel])
         modelRow.axis = .horizontal
         modelRow.alignment = .lastBaseline
@@ -1154,19 +1155,21 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         card.addSubview(topRow)
         card.addSubview(modelRow)
         card.addSubview(vehicleArtView)
+        let modelTrailing = modelRow.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -16)
+        modelTrailing.priority = UILayoutPriority(999)
         NSLayoutConstraint.activate([
-            card.heightAnchor.constraint(equalToConstant: 250),
+            card.heightAnchor.constraint(equalToConstant: 238),
             topRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
             topRow.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -18),
-            topRow.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
+            topRow.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
             modelRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
-            modelRow.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -16),
-            modelRow.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 12),
-            vehicleArtView.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
+            modelTrailing,
+            modelRow.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 10),
+            vehicleArtView.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -6),
             vehicleArtView.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -4),
             vehicleArtView.topAnchor.constraint(greaterThanOrEqualTo: modelRow.bottomAnchor, constant: 2),
-            vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.56),
-            vehicleArtView.heightAnchor.constraint(equalToConstant: 132)
+            vehicleArtView.widthAnchor.constraint(equalTo: card.widthAnchor, multiplier: 0.66),
+            vehicleArtView.heightAnchor.constraint(equalToConstant: 136)
         ])
         return card
     }
@@ -1351,12 +1354,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             makeCardEyebrow(CWL("当前网络")),
             wifiCurrentSSIDLabel,
             wifiCurrentDetailLabel,
-            networkSummary,
             buttons,
             wifiReadButton
         ])
         stack.axis = .vertical
-        stack.spacing = 10
+        stack.spacing = 12
         stack.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -1371,7 +1373,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func makeWifiPresetsCard() -> UIView {
         let card = GlassCardView(cornerRadius: 28)
         wifiPresetsStack.axis = .vertical
-        wifiPresetsStack.spacing = 6
+        wifiPresetsStack.spacing = 4
         wifiEmptyLabel.text = CWL("还没有 Wi-Fi 预设，添加一个开始使用")
         wifiEmptyLabel.font = .systemFont(ofSize: 14, weight: .medium)
         wifiEmptyLabel.textColor = HomePalette.tertiaryText
@@ -1422,39 +1424,18 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         return card
     }
 
-    private func makePresetRow(_ preset: WiFiPreset) -> UIButton {
+    private func makePresetRow(_ preset: WiFiPreset) -> UIView {
         let selected = WiFiPresetStore.selected()?.ssid == preset.ssid
-        var config = UIButton.Configuration.plain()
-        config.title = preset.ssid
         var details = [CWL("信道 {1}", [String(preset.channel)])]
         details.append(preset.isOpen ? CWL("开放网络") : CWL("已保存密码"))
-        config.subtitle = details.joined(separator: " · ")
-        config.image = UIImage(systemName: selected ? "checkmark.circle.fill" : "circle")
-        config.imagePadding = 10
-        config.titleAlignment = .leading
-        config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12)
-        config.baseForegroundColor = selected ? HomePalette.accent : HomePalette.primaryText
-        config.background.backgroundColor = selected ? HomePalette.pillBackground : .clear
-        config.background.cornerRadius = 14
-        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-            var result = incoming
-            result.font = .systemFont(ofSize: 15, weight: .semibold)
-            return result
-        }
-        config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-            var result = incoming
-            result.font = .systemFont(ofSize: 12, weight: .regular)
-            return result
-        }
-        let button = UIButton(configuration: config)
-        button.contentHorizontalAlignment = .fill
-        button.addAction(UIAction { [weak self] _ in
+        let row = DashboardPresetRow(title: preset.ssid, subtitle: details.joined(separator: " · "), selected: selected)
+        row.addAction(UIAction { [weak self] _ in
             guard let self, !self.running, !self.waitingForNetwork else { return }
             self.applyWiFiPreset(preset)
             self.refreshWiFiTab()
             self.refreshHomeUI()
         }, for: .touchUpInside)
-        return button
+        return row
     }
 
     private func selectTab(_ index: Int) {
@@ -1548,9 +1529,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     private func refreshVehicleCard() {
         let profile = VehicleProfileStore.profile(defaults: defaultVehicleProfile)
+        let fallback = defaultVehicleProfile
+        let brand = profile.brand.trimmingCharacters(in: .whitespacesAndNewlines)
+        let model = profile.model.trimmingCharacters(in: .whitespacesAndNewlines)
         vehicleColorLabel.text = profile.color.isEmpty ? CWL("当前车型") : CWL("当前车型 · {1}", [profile.color])
-        vehicleBrandLabel.text = profile.brand
-        vehicleModelLabel.text = profile.model
+        vehicleBrandLabel.text = brand.isEmpty ? fallback.brand : brand
+        vehicleModelLabel.text = model.isEmpty ? fallback.model : model
         vehicleYearLabel.text = profile.year.isEmpty ? "" : "| \(profile.year)"
         let plan = planDisplay(for: targetScreen)
         fpsBadgeLabel.text = "\(plan.fps) FPS"

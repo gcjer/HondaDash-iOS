@@ -136,7 +136,7 @@ App 收到后切换 CarPlay 的深色外观。
 
 ## 下载与安装
 
-- 从 [Releases](https://github.com/gcjer/HondaDash-iOS/releases/latest) 下载 `CarWithin-honda-adaptive-1.0.8.ipa`
+- 从 [Releases](https://github.com/gcjer/HondaDash-iOS/releases/latest) 下载 `HondaDash-unsigned.ipa`
 - 用 Sideloadly / AltStore 等工具自签安装（**包内已内置 MFi 配件身份**，不需要自己注入）
 - 需要 iOS / iPadOS **16.0 – 18.x**，arm64。**iOS 26 目前不支持**（CarPlay 接收链路在 iOS 26 上失效）
 - 按设备提示完成开发者信任或开启开发者模式

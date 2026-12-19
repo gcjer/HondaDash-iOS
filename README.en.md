@@ -124,7 +124,7 @@ The app switches CarPlay to dark appearance accordingly.
 
 ## Download & install
 
-- Download `CarWithin-honda-adaptive-1.0.8.ipa` from [Releases](https://github.com/gcjer/HondaDash-iOS/releases/latest)
+- Download `HondaDash-unsigned.ipa` from [Releases](https://github.com/gcjer/HondaDash-iOS/releases/latest)
 - Sideload with Sideloadly / AltStore — **the MFi accessory identity is already bundled**, no manual injection needed
 - Requires iOS / iPadOS 16.0 – 18.x, arm64. **iOS 26 is currently not supported** (the private CarPlay receive path stops working).
 - Trust the developer certificate after installing

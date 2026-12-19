@@ -248,6 +248,7 @@ final class PrimaryPillButton: UIButton {
             iconView.widthAnchor.constraint(equalToConstant: 22),
             iconView.heightAnchor.constraint(equalToConstant: 22)
         ])
+        titleLabel?.isHidden = true
         accessibilityTraits = .button
         setSymbol(symbolName)
         updateColors()
@@ -262,7 +263,6 @@ final class PrimaryPillButton: UIButton {
     }
 
     override func setTitle(_ title: String?, for state: UIControl.State) {
-        super.setTitle(title, for: state)
         actionLabel.text = title
         accessibilityLabel = title
     }
@@ -520,12 +520,13 @@ final class VehicleArtView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard heroImage == nil, let ctx = UIGraphicsGetCurrentContext() else { return }
-        let design = CGSize(width: 320, height: 220)
+        // Crop the drawing canvas to the scooter bounds so it fills the hero area.
+        let design = CGSize(width: 280, height: 200)
         let scale = min(bounds.width / design.width, bounds.height / design.height)
         guard scale > 0 else { return }
         ctx.saveGState()
-        ctx.translateBy(x: (bounds.width - design.width * scale) / 2,
-                        y: (bounds.height - design.height * scale) / 2)
+        ctx.translateBy(x: (bounds.width - design.width * scale) / 2 - 25 * scale,
+                        y: (bounds.height - design.height * scale) / 2 - 19 * scale)
         ctx.scaleBy(x: scale, y: scale)
         drawScooter(in: ctx)
         ctx.restoreGState()
@@ -699,6 +700,90 @@ final class VehicleArtView: UIView {
         accent.lineWidth = 2.5
         accent.lineCapStyle = .round
         accent.stroke()
+    }
+}
+
+/// A left-aligned Wi-Fi preset row with a checkmark, title and detail line.
+final class DashboardPresetRow: UIControl {
+    private let checkView = UIImageView()
+    private let titleLabel = UILabel()
+    private let subtitleLabel = UILabel()
+    private let isChosen: Bool
+
+    init(title: String, subtitle: String, selected: Bool) {
+        self.isChosen = selected
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        layer.cornerRadius = 14
+        layer.cornerCurve = .continuous
+        backgroundColor = selected ? HomePalette.pillBackground : .clear
+
+        checkView.image = UIImage(systemName: selected ? "checkmark.circle.fill" : "circle",
+                                  withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .medium))
+        checkView.contentMode = .scaleAspectFit
+        checkView.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.text = title
+        titleLabel.font = .systemFont(ofSize: 15, weight: .semibold)
+        titleLabel.textAlignment = .left
+        titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        subtitleLabel.text = subtitle
+        subtitleLabel.font = .systemFont(ofSize: 12, weight: .regular)
+        subtitleLabel.textAlignment = .left
+        subtitleLabel.textColor = HomePalette.secondaryText
+        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
+        textStack.axis = .vertical
+        textStack.alignment = .leading
+        textStack.spacing = 2
+        textStack.isUserInteractionEnabled = false
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+
+        let stack = UIStackView(arrangedSubviews: [checkView, textStack])
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.spacing = 12
+        stack.isUserInteractionEnabled = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 54),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 7),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -7),
+            checkView.widthAnchor.constraint(equalToConstant: 22),
+            checkView.heightAnchor.constraint(equalToConstant: 22)
+        ])
+        isAccessibilityElement = true
+        accessibilityLabel = "\(title)，\(subtitle)"
+        accessibilityTraits = .button
+        if selected { accessibilityTraits.insert(.selected) }
+        refreshColors()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    override var isHighlighted: Bool {
+        didSet { alpha = isHighlighted ? 0.65 : 1 }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        refreshColors()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        refreshColors()
+    }
+
+    private func refreshColors() {
+        checkView.tintColor = isChosen ? HomePalette.accent : HomePalette.secondaryText
+        titleLabel.textColor = isChosen ? HomePalette.accent : HomePalette.primaryText
+        subtitleLabel.textColor = HomePalette.secondaryText
+        backgroundColor = isChosen ? HomePalette.pillBackground : .clear
     }
 }
 
