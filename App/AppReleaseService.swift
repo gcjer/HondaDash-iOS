@@ -123,23 +123,42 @@ struct AppReleaseService {
             .appendingPathComponent(release.tag_name).appendingPathComponent("ios-update.json")
         guard manifests.count == 1, manifests[0].browser_download_url == address,
               manifests[0].size > 0, manifests[0].size <= 128 * 1024 else { throw ReleaseError.invalid }
-        // Fetch on every actual check, even when already current. The attachment's download_count
-        // is only an approximate request count, not unique users or guaranteed successful checks.
-        let (metadataData, _) = try await read(address.absoluteString)
-        guard metadataData.count <= 128 * 1024 else { throw ReleaseError.invalid }
-        let metadata = try JSONDecoder().decode(IOSUpdateMetadata.self, from: metadataData)
-        try metadata.validate(for: release)
-        release.update = metadata
-        if let index = release.assets.firstIndex(where: { $0.name == metadata.ipaName }) {
-            var assets = release.assets
-            let ipa = assets[index]
-            assets[index] = AppRelease.Asset(id: ipa.id, name: ipa.name, size: ipa.size,
-                                           browser_download_url: ipa.browser_download_url, digest: "sha256:" + metadata.sha256)
-            release = AppRelease(id: release.id, tag_name: release.tag_name, name: release.name, body: release.body,
-                                 published_at: release.published_at, draft: release.draft, prerelease: release.prerelease,
-                                 assets: assets, update: metadata)
+        // Fetch on every actual check, even when already current. Try acceleration mirrors and
+        // validate content inside the retry loop so a bad mirror response never blocks the update.
+        var lastError: Error?
+        for target in GitHubAcceleration.urls(for: address) {
+            do {
+                let (metadataData, _) = try await load(target)
+                guard metadataData.count <= 128 * 1024 else { throw ReleaseError.invalid }
+                if let digest = manifests[0].digest, digest.hasPrefix("sha256:") {
+                    let expected = String(digest.dropFirst(7)).lowercased()
+                    let actual = SHA256.hash(data: metadataData).map { String(format: "%02x", $0) }.joined()
+                    guard actual == expected else { throw ReleaseError.checksum }
+                }
+                let metadata = try JSONDecoder().decode(IOSUpdateMetadata.self, from: metadataData)
+                try metadata.validate(for: release)
+                var updated = release
+                updated.update = metadata
+                if let index = updated.assets.firstIndex(where: { $0.name == metadata.ipaName }) {
+                    var assets = updated.assets
+                    let ipa = assets[index]
+                    assets[index] = AppRelease.Asset(id: ipa.id, name: ipa.name, size: ipa.size,
+                                                   browser_download_url: ipa.browser_download_url, digest: "sha256:" + metadata.sha256)
+                    updated = AppRelease(id: updated.id, tag_name: updated.tag_name, name: updated.name, body: updated.body,
+                                         published_at: updated.published_at, draft: updated.draft, prerelease: updated.prerelease,
+                                         assets: assets, update: metadata)
+                }
+                return updated
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch let error as URLError where error.code == .cancelled {
+                throw CancellationError()
+            } catch {
+                lastError = error
+                continue
+            }
         }
-        return release
+        throw lastError ?? ReleaseError.invalid
     }
 
     // Browsing history must not download the manifest or inflate its check-count proxy.
@@ -160,27 +179,20 @@ struct AppReleaseService {
 
     private func read(_ address: String) async throws -> (Data, HTTPURLResponse) {
         guard let url = URL(string: address) else { throw ReleaseError.invalid }
-        var lastError: Error?
-        for target in GitHubAcceleration.urls(for: url) {
-            var request = URLRequest(url: target, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            request.setValue("HondaDash-iOS", forHTTPHeaderField: "User-Agent")
-            do {
-                let (data, response) = try await session.data(for: request)
-                try Task.checkCancellation()
-                guard let http = response as? HTTPURLResponse else { throw ReleaseError.invalid }
-                if http.statusCode == 404 { throw ReleaseError.missing }
-                guard http.statusCode == 200 else { throw ReleaseError.response(http.statusCode) }
-                guard data.count < 4 * 1024 * 1024 else { throw ReleaseError.invalid }
-                return (data, http)
-            } catch is CancellationError {
-                throw CancellationError()
-            } catch {
-                lastError = error
-                continue
-            }
-        }
-        throw lastError ?? ReleaseError.invalid
+        return try await load(url)
+    }
+
+    private func load(_ url: URL) async throws -> (Data, HTTPURLResponse) {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("HondaDash-iOS", forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await session.data(for: request)
+        try Task.checkCancellation()
+        guard let http = response as? HTTPURLResponse else { throw ReleaseError.invalid }
+        if http.statusCode == 404 { throw ReleaseError.missing }
+        guard http.statusCode == 200 else { throw ReleaseError.response(http.statusCode) }
+        guard data.count < 4 * 1024 * 1024 else { throw ReleaseError.invalid }
+        return (data, http)
     }
 
     static func decoder() -> JSONDecoder {

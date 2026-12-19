@@ -476,6 +476,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var probingBeforeStart = false
     /// 本次启动已经尝试过自动探测（无论成败），避免探测失败后立即重试造成递归。
     private var probeSkipped = false
+    private var startupProbeGeneration = UUID()
     private let headUnitOutput = ChoiceMenu(items: HeadUnitOutput.visibleModes.map(\.title))
     private enum HeadUnitOutput: Int {
         // Persisted in headUnitOutputV2. Append new modes after existing values.
@@ -724,10 +725,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         channelField.keyboardType = .numberPad
         channelField.placeholder = CWL("默认 36，一般无需修改")
         bluetoothSetupSwitch.addTarget(self, action: #selector(modeChanged), for: .valueChanged)
-        modeControl.selectedSegmentIndex = UIDevice.current.userInterfaceIdiom == .phone ? 1 : 0
+        let savedConnectionMode = UserDefaults.standard.object(forKey: "connectionMode") as? Int
+        modeControl.selectedSegmentIndex = UIDevice.current.userInterfaceIdiom == .phone ? 1 : min(2, max(0, savedConnectionMode ?? 0))
         modeControl.isHidden = UIDevice.current.userInterfaceIdiom == .phone
-        modeControl.setEnabled(UIDevice.current.userInterfaceIdiom == .phone, forSegmentAt: 1)
-        modeControl.setEnabled(UIDevice.current.userInterfaceIdiom == .phone, forSegmentAt: 2)
+        for index in 0..<modeControl.numberOfSegments { modeControl.setEnabled(true, forSegmentAt: index) }
         modeControl.addTarget(self, action: #selector(modeChanged), for: .valueChanged)
         receiverPicker.configuration = .bordered(); receiverPicker.showsMenuAsPrimaryAction = true
         configureSettingsControls()
@@ -780,6 +781,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         statusLabel.onTextChange = { [weak self] _ in
             self?.refreshQuickConnectUI()
             self?.refreshConnectionStatusCard()
+            self?.refreshWiFiTab()
         }
         receiver.onLog = { [weak self] in self?.log($0) }; bluetooth.onLog = { [weak self] in self?.log($0) }
         receiver.onControlConnected = { [weak self] in self?.sameDevice.didConnectControl() }
@@ -958,7 +960,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
         #endif
         wifiPathMonitor.pathUpdateHandler = { [weak self] _ in
-            DispatchQueue.main.async { self?.refreshNetworkAddresses() }
+            DispatchQueue.main.async {
+                self?.refreshNetworkAddresses()
+                self?.refreshHomeUI()
+                self?.refreshWiFiTab()
+                self?.reloadVisibleSettings()
+            }
         }
         wifiPathMonitor.start(queue: DispatchQueue(label: "CarWithin.wifiPath"))
         loadIdentity()
@@ -1677,7 +1684,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             || value.contains("未获得") || value.contains("无法") || value.contains("请先")
             || value.contains("请输入") || value.contains("请选择")
             || lower.contains("failed") || lower.contains("error") || lower.contains("unavailable")
-            || lower.contains("unable") {
+            || lower.contains("unable") || lower.contains("enter ") || lower.contains("select ")
+            || lower.contains("please") || lower.contains("invalid") || lower.contains("required") {
             return CWL("异常")
         }
         if running { return displayedVideo ? CWL("运行中") : CWL("连接中") }
@@ -1856,6 +1864,13 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             wifiCurrentDetailLabel.text = CWL("点击下方按钮添加或选择 Wi-Fi")
         }
         wifiReadButton.isHidden = !canDetectWiFiName || running || waitingForNetwork
+        let editable = !running && !waitingForNetwork
+        wifiEditButton.isEnabled = editable
+        wifiAddButton.isEnabled = editable
+        wifiManageButton.isEnabled = editable
+        wifiEditButton.alpha = editable ? 1 : 0.5
+        wifiAddButton.alpha = editable ? 1 : 0.5
+        wifiManageButton.alpha = editable ? 1 : 0.5
         wifiPresetsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let presets = WiFiPresetStore.presets()
         wifiEmptyLabel.isHidden = !presets.isEmpty
@@ -2655,25 +2670,35 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
     }
     @objc private func toggleReceiver() {
-        if running || waitingForNetwork { stop(); return }
+        if running || waitingForNetwork { stop(suppressAutoStart: true); return }
+        if probingBeforeStart {
+            probingBeforeStart = false
+            probeSkipped = true
+            startupProbeGeneration = UUID()
+            statusLabel.text = CWL("已取消")
+            refreshHomeUI()
+            return
+        }
         // 首次连接（还没有学习值）先探测一次仪表尺寸，避免用默认 480×624 渲染导致全程缩放。
         // 探测最多 6 秒就强制释放 10921（probeDashboardSizeCore 里做了超时），
         // 失败则回退到默认尺寸直接启动，不会卡死。
-        if outputMode == .honda, !probingBeforeStart, !probeSkipped,
+        if outputMode == .honda, !probeSkipped,
            CfmotoOutput.learnedSize() == nil,
            wuyangSizeControl.selectedSegmentIndex == 0,
            parseFrameSize(wuyangSizeField.text) == nil {
             probingBeforeStart = true
             probeSkipped = true
+            let generation = UUID()
+            startupProbeGeneration = generation
             statusLabel.text = CWL("首次连接，正在探测仪表尺寸…")
             probeDashboardSizeCore(onSuccess: { [weak self] width, height in
-                guard let self else { return }
+                guard let self, self.probingBeforeStart, self.startupProbeGeneration == generation, !self.running else { return }
                 self.probingBeforeStart = false
                 CfmotoOutput.recordLearnedSize(PxcConnection.MediaSize(width: width, height: height, fps: 30))
                 self.reloadVisibleSettings()
                 self.toggleReceiver()
             }, onFailure: { [weak self] error in
-                guard let self else { return }
+                guard let self, self.probingBeforeStart, self.startupProbeGeneration == generation, !self.running else { return }
                 self.probingBeforeStart = false
                 self.log(CWL("首次探测未成功（{1}），改用默认尺寸启动", [error.localizedDescription]))
                 self.toggleReceiver()
@@ -2743,7 +2768,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         if modeControl.selectedSegmentIndex == 1 {
             guard let identity else { return }
             guard let address = localCarPlayAddress else {
-                waitForLocalNetwork(waitingForVehicle: false)
+                waitForLocalNetwork(waitingForVehicle: outputMode.usesInstrumentWiFi)
                 return
             }
             var config = ReceiverConfiguration(name: nameField.text ?? "Honda", address: address,
@@ -2894,11 +2919,13 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
     }
 
-    private func stop(keepVehicleNavigation: Bool = false) {
+    private func stop(keepVehicleNavigation: Bool = false, suppressAutoStart: Bool = false) {
         // 用户主动停止后，允许下次启动重新尝试自动探测。
         probeSkipped = false
+        probingBeforeStart = false
+        startupProbeGeneration = UUID()
         instrumentAutoStartGeneration = UUID()
-        instrumentAutoStartSuppressed = instrumentAutoStartEndpoint()?.key
+        if suppressAutoStart { instrumentAutoStartSuppressed = instrumentAutoStartEndpoint()?.key }
         if !keepVehicleNavigation {
             antBMS.setReceiving(false)
         }
@@ -3345,7 +3372,8 @@ extension ReceiverViewController {
         instrumentAutoStartSwitch.addTarget(self, action: #selector(instrumentAutoStartChanged), for: .valueChanged)
         let defaults = UserDefaults.standard
         if !defaults.bool(forKey: "didApplyLeftHandDefaultV2") {
-            defaults.set(false, forKey: "rightHandDrive"); defaults.set(true, forKey: "didApplyLeftHandDefaultV2")
+            if defaults.object(forKey: "rightHandDrive") == nil { defaults.set(false, forKey: "rightHandDrive") }
+            defaults.set(true, forKey: "didApplyLeftHandDefaultV2")
         }
         if !defaults.bool(forKey: "didApplyBrowserDefaultV3") {
             defaults.set(true, forKey: "videoOutputEnabled"); defaults.set(60, forKey: "displayMaxFPS")
@@ -3593,6 +3621,12 @@ extension ReceiverViewController {
         saveHeadUnitOutput()
         refreshNetworkSummary()
         refreshVideoOutputSummary()
+        instrumentStatusGeneration = UUID()
+        instrumentStatusChecked = false
+        instrumentStatusConnected = false
+        instrumentStatusProbing = false
+        ensureInstrumentStatusTimer()
+        probeInstrumentStatus()
         updateVideoAspect()
         reloadVisibleSettings()
         refreshHomeUI()
@@ -3677,7 +3711,7 @@ extension ReceiverViewController {
                 ]),
                 SettingsSection(CWL("2. 选一种输出"), [
                     .guide(CWL("浏览器"), icon: ("globe", .systemTeal),
-                           CWL("车机连同一个 Wi-Fi。在「当前输出」选浏览器，启动 CarPlay，再用车机打开首页显示的 HTTP 地址。")),
+                           CWL("车机连同一个 Wi-Fi。在「当前输出」选浏览器，启动 CarPlay，再在「输出设置」查看 HTTP 地址并用车机打开。")),
                     .guide(CWL("车机或仪表"), icon: ("car.fill", .systemIndigo),
                            CWL("使用仪表时先加入仪表 Wi-Fi，再按首页连接卡的顺序操作。CarLife 先打开车机上的 CarLife；AirPlay 在首页选接收设备。"))
                 ]),

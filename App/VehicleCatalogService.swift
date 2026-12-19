@@ -124,6 +124,11 @@ enum VehicleCatalogService {
         return UIImage(contentsOfFile: url.path)
     }
 
+    static func clearImageCache() {
+        guard let dir = imageDirectory else { return }
+        try? FileManager.default.removeItem(at: dir)
+    }
+
     static func imageFileURL(for relativePath: String) -> URL? {
         guard let dir = imageDirectory else { return nil }
         let name = relativePath.replacingOccurrences(of: "/", with: "_")
@@ -155,6 +160,10 @@ enum VehicleCatalogService {
                     brands.append(VehicleCatalogBrand(id: ref.id, name: ref.name, models: file.models))
                 }
                 let snapshot = VehicleCatalogSnapshot(manifest: manifest, brands: brands)
+                let previousUpdatedAt = cachedSnapshot()?.manifest.updatedAt
+                if previousUpdatedAt != nil, previousUpdatedAt != manifest.updatedAt {
+                    clearImageCache()
+                }
                 if let url = snapshotURL, let data = try? JSONEncoder().encode(snapshot) {
                     try? data.write(to: url, options: .atomic)
                 }

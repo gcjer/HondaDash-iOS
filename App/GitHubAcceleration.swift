@@ -5,9 +5,9 @@ import Foundation
 enum GitHubAcceleration {
     static let defaultsKey = "githubAccelerationEnabled"
     static let mirrors = [
-        "https://ghfast.top/",
         "https://gh-proxy.com/",
-        "https://ghproxy.net/"
+        "https://ghproxy.net/",
+        "https://ghfast.top/"
     ]
 
     static var isEnabled: Bool {

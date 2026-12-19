@@ -20,6 +20,9 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
     func start() {
         guard !isDownloading else { return }
         error = nil
+        if let previous = file {
+            try? FileManager.default.removeItem(at: previous.deletingLastPathComponent())
+        }
         file = nil
         progress = nil
         isDownloading = true
@@ -66,6 +69,8 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
         activeSession?.invalidateAndCancel()
         activeSession = nil
         activeTask = nil
+        activeID = ""
+        requestID = nil
         urls = []
         isDownloading = false
         progress = nil
@@ -83,6 +88,10 @@ final class ReleaseDownload: NSObject, ObservableObject, URLSessionDownloadDeleg
         urlIndex = 0
         isDownloading = false
         progress = nil
+        if let file {
+            try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+        }
+        file = nil
     }
 
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,

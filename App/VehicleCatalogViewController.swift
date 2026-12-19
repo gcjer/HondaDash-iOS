@@ -222,6 +222,9 @@ final class VehicleCatalogViewController: UIViewController, UITableViewDataSourc
     }
 
     private func apply(_ snapshot: VehicleCatalogSnapshot, status: String?) {
+        if self.snapshot?.manifest.updatedAt != snapshot.manifest.updatedAt {
+            imageCache.removeAll()
+        }
         self.snapshot = snapshot
         let titles = [CWL("全部")] + snapshot.brands.map(\.name)
         brandFilter.removeAllSegments()

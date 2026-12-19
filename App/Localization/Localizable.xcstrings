@@ -22947,6 +22947,40 @@
           }
         }
       }
+    },
+    "车机连同一个 Wi-Fi。在「当前输出」选浏览器，启动 CarPlay，再在「输出设置」查看 HTTP 地址并用车机打开。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect the head unit to the same Wi-Fi. Choose Browser in Current Output, start CarPlay, then open the HTTP address shown in Output Settings on the head unit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "车机连同一个 Wi-Fi。在「当前输出」选浏览器，启动 CarPlay，再在「输出设置」查看 HTTP 地址并用车机打开。"
+          }
+        }
+      }
+    },
+    "已取消" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

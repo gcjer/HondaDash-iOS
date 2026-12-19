@@ -55,10 +55,20 @@ jobs:
           set -e
           APP=$(find build/source/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
           echo "app: $APP"
+          test -d "$APP"
           EXEC=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
           echo "exec: $EXEC"
           ls -lh "$APP/$EXEC"
           test -x "$APP/$EXEC"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          echo "bundle: $BUNDLE_ID version: $VERSION build: $BUILD"
+          test "$BUNDLE_ID" = "com.gcjer.HondaDash"
+          for f in certificate.p7b leaf.cer private.x963; do
+            test -s "$APP/$f"
+          done
+          test ! -e "$APP/embedded.mobileprovision"
 
       - name: 打包 ipa
         run: |
