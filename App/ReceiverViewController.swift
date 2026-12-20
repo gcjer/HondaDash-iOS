@@ -914,6 +914,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             self?.hideFullscreen()
         }
         receiver.onFailure = { [weak self] in self?.stop() }
+        receiver.onMediaLost = { [weak self] reason in
+            guard let self, self.running, self.modeControl.selectedSegmentIndex == 1,
+                  self.outputMode == .honda else { return }
+            self.log(CWL("CarPlay 媒体中断，停止投屏：{1}", [reason]))
+            self.stop(statusMessage: CWL("CarPlay 连接已断开，请重新启动"))
+        }
         bluetooth.onFailure = { [weak self] message in
             self?.stop()
             self?.statusLabel.text = message
@@ -2922,7 +2928,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
     }
 
-    private func stop(keepVehicleNavigation: Bool = false, suppressAutoStart: Bool = false) {
+    private func stop(keepVehicleNavigation: Bool = false, suppressAutoStart: Bool = false, statusMessage: String? = nil) {
         // 用户主动停止后，允许下次启动重新尝试自动探测。
         probeSkipped = false
         probingBeforeStart = false
@@ -2965,7 +2971,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         modeControl.isEnabled = true
         UIApplication.shared.isIdleTimerDisabled = false; setEditing(true)
         modeChanged()
-        statusLabel.text = identity == nil ? CWL("需要导入 MFi 身份") : CWL("已停止")
+        if let statusMessage = statusMessage {
+            statusLabel.text = statusMessage
+        } else {
+            statusLabel.text = identity == nil ? CWL("需要导入 MFi 身份") : CWL("已停止")
+        }
         instrumentStatusGeneration = UUID()
         instrumentStatusChecked = false
         instrumentStatusConnected = false

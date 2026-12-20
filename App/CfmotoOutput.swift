@@ -250,15 +250,24 @@ final class CfmotoOutput {
                 let retryDelays = [1.5, 3.0, 5.0]
                 var disconnectedSince: TimeInterval?
                 let maxReconnectDuration: TimeInterval = 180
+                var lastWiFiWaitLog = -Double.infinity
                 while active {
                     // 熄火/切换 Wi-Fi 后本机 IP 会变，必须每次重连前重新取；
                     // 否则会一直绑定已经不存在的旧地址，报 49 (EADDRNOTAVAIL) 无限重连。
                     // 只接受与仪表同网段的地址：手机连错 Wi-Fi 时宁可等待，也不绑错网卡。
                     let locals = ReceiverConfiguration.localIPv4Addresses()
                     guard let fresh = locals.first(where: { CfmotoOutput.sameSubnet($0, targetAddress) }) else {
-                        onLog("\(profile.label) 未找到与仪表 \(targetAddress) 同网段的本机地址，等待 Wi-Fi…")
+                        let now = ProcessInfo.processInfo.systemUptime
+                        if now - lastWiFiWaitLog >= 30 {
+                            onLog("\(profile.label) 未找到与仪表 \(targetAddress) 同网段的本机地址，等待 Wi-Fi…")
+                            lastWiFiWaitLog = now
+                        }
                         Thread.sleep(forTimeInterval: 1.0)
                         continue
+                    }
+                    if lastWiFiWaitLog.isFinite {
+                        lastWiFiWaitLog = -.infinity
+                        onLog("\(profile.label) 已找到与仪表同网段的本机地址 \(fresh)，继续连接")
                     }
                     if fresh != localAddress {
                         onLog("\(profile.label) 本机地址已更新为 \(fresh)")
@@ -283,11 +292,21 @@ final class CfmotoOutput {
                             // 例：仪表报 25 → 2.5 Mbit/s，报 30 → 3.0 Mbit/s。
                             effectiveFps = profile == .fiveInch ? size.fps : profile.fps
                             effectiveBitrate = profile == .fiveInch ? CfmotoProfile.bitrate(for: size.fps) : profile.bitrate
+                            // 新连接必须重新等待一帧新的 CarPlay 画面，禁止重放上次会话的缓存。
+                            // SPS/PPS 通常只在 CarPlay 视频流开始时下发，必须保留。
+                            latest = nil
+                            decoder?.invalidate()
+                            decoder = nil
+                            waitingForIDR = true
                             encoder?.invalidate()
                             encoder = nil
                             lastKeyframe = -.infinity
+                            lock.withLock { decoded = nil; decodeError = nil; encoded = nil }
                         }
                         onLog("\(profile.label)协商尺寸 \(size.width)×\(size.height)@\(size.fps)，编码 \(effectiveFps) FPS / \(String(format: "%.1f", Double(effectiveBitrate) / 1_000_000)) Mbit/s")
+                        if previous.width > 0, previous.height > 0 {
+                            onLog("\(profile.label)已清理旧画面缓存，等待新的 CarPlay 画面")
+                        }
                         // 仪表实际尺寸与本次 CarPlay 渲染尺寸不一致时，提示用户断开重连。
                         // CarPlay 的渲染尺寸在请求启动那一刻就定死了，无法在会话中途更改，
                         // 但学习值已经写入，重连后就会用正确尺寸渲染（零缩放）。
@@ -299,6 +318,21 @@ final class CfmotoOutput {
                         // 下次启动时若用户没有手动指定，就按这个尺寸渲染 CarPlay，保持零缩放开销。
                         CfmotoOutput.recordLearnedSize(size, huid: conn.dashboardHUID, name: conn.dashboardHUName)
                         report("仪表已连接，等待 CarPlay 画面…")
+                        requestKeyframe()
+                        let sourceDeadline = ProcessInfo.processInfo.systemUptime + 15
+                        var freshFrameReady = false
+                        while active {
+                            try conn.checkHealth()
+                            if queue.sync(execute: { latest != nil }) {
+                                freshFrameReady = true
+                                break
+                            }
+                            if ProcessInfo.processInfo.systemUptime >= sourceDeadline {
+                                throw TailingError.timeout("等待新的 CarPlay 画面超时")
+                            }
+                            Thread.sleep(forTimeInterval: 0.05)
+                        }
+                        guard active, freshFrameReady else { break }
                         var first = true
                         var lastEncodedData: Data?
                         var nextFrame = ProcessInfo.processInfo.systemUptime

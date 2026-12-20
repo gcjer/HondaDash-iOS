@@ -25,6 +25,8 @@ final class CarPlayMediaSession {
     var onLog: ((String) -> Void)?
     var onBrowserAudio: ((Int, AVAudioPCMBuffer, UInt64) -> Void)?
     var onVideo: ((Data, VideoCodec) -> Void)?
+    var onChannelLost: ((String) -> Void)?
+    private var stopping = false
     init(queue: DispatchQueue, secret: SymmetricKey, peerAddress: String, audioEnabled: Bool, hevc: Bool) {
         self.queue = queue; self.secret = secret; self.peerAddress = peerAddress
         self.audioEnabled = audioEnabled; self.hevc = hevc
@@ -88,7 +90,13 @@ final class CarPlayMediaSession {
                             }
                         } catch { self.onLog?(CWL("视频数据被拒绝：{1}", [String(describing: error)])); throw error }
                     }
-                    connection.onClose = { [weak self] in self?.video = nil; self?.onLog?(CWL("视频通道已关闭")) }
+                    connection.onClose = { [weak self] in
+                        guard let self else { return }
+                        self.video = nil
+                        let message = CWL("视频通道已关闭")
+                        self.onLog?(message)
+                        if !self.stopping { self.onChannelLost?(message) }
+                    }
                     connection.start()
                     self.recoverFirstVideoUnit(on: connection, attempt: 1)
                 }
@@ -138,7 +146,14 @@ final class CarPlayMediaSession {
                 try connection.send(cipher.encrypt(RTSPResponse().encoded(for: request)))
             }
         }
-        connection.onClose = { [weak self] in self?.event = nil; self?.eventCipher = nil; self?.onLog?(CWL("事件通道已关闭")) }
+        connection.onClose = { [weak self] in
+            guard let self else { return }
+            self.event = nil
+            self.eventCipher = nil
+            let message = CWL("事件通道已关闭")
+            self.onLog?(message)
+            if !self.stopping { self.onChannelLost?(message) }
+        }
         connection.start()
         flushNightMode()
     }
@@ -189,6 +204,7 @@ final class CarPlayMediaSession {
         } catch { onLog?(CWL("{1}写入失败：{2}", [String(describing: label), String(describing: error)])); event.stop(); return false }
     }
     func stop() {
+        stopping = true
         audio.values.forEach { $0.stop() }; audio.removeAll()
         CarPlayAudio.endMediaSession()
         eventListener?.stop(); videoListener?.stop(); event?.stop(); video?.stop(); timing?.stop()

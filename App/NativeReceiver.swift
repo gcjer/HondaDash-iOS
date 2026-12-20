@@ -53,6 +53,8 @@ final class NativeReceiver {
     private var displaySize: (width: Int, height: Int)?
     private var nightMode: Bool?
     private var generation = UUID()
+    private var sawMediaInSession = false
+    private var mediaLossReported = false
     private var airPlayIdentity: AirPlayCredentials?
     private let videoOutput = VideoOutputServer()
     private let carLife = CarLifeOutput()
@@ -89,6 +91,8 @@ final class NativeReceiver {
     var onAirPlayReady: ((UUID) -> Void)?
     var onVideoOutputState: ((String) -> Void)?
     var onFailure: (() -> Void)?
+    /// Main thread: the CarPlay control/video/event media needed by outputs disappeared.
+    var onMediaLost: ((String) -> Void)?
 
     /// BMS updates are serialized with output startup; CoreGraphics images are
     /// immutable and reused by the instrument encoder until the next update.
@@ -107,6 +111,8 @@ final class NativeReceiver {
         queue.async { [weak self] in
             guard let self else { return }
             self.stopOnQueue()
+            self.sawMediaInSession = false
+            self.mediaLossReported = false
             self.videoOutput.onLog = { [weak self] in self?.log($0) }
             self.videoOutput.onAirPlayReady = { [weak self] id in
                 DispatchQueue.main.async { [weak self] in self?.onAirPlayReady?(id) }
@@ -294,14 +300,18 @@ final class NativeReceiver {
                 self.sessions[id] = state
                 if case .hostPort(let host, _) = connection.endpoint { state.peerAddress = "\(host)" }
                 connection.stateUpdateHandler = { [weak self, weak connection] update in
-                    guard let self, let connection else { return }
+                    guard let self, let connection, self.generation == generation else { return }
                     switch update {
                     case .ready:
                         self.log(CWL("收到控制连接"))
                         DispatchQueue.main.async { [weak self] in self?.onControlConnected?() }
                         self.receive(connection, id: id, state: state, configuration: configuration, identity: identity)
-                    case .failed, .cancelled:
-                        state.media?.stop(); self.sessions.removeValue(forKey: id); self.connections.removeValue(forKey: id)
+                    case .failed(let error):
+                        self.log(CWL("CarPlay 控制连接失败：{1}", [String(describing: error.localizedDescription)]))
+                        self.removeSession(id, state: state)
+                    case .cancelled:
+                        self.log(CWL("CarPlay 控制连接已取消"))
+                        self.removeSession(id, state: state)
                     default: break
                     }
                 }
@@ -314,6 +324,23 @@ final class NativeReceiver {
                 listen(configuration: configuration, identity: identity, port: nil, onReady: onReady)
             } else { fail(CWL("无法创建监听器：{1}", [String(describing: error.localizedDescription)])) }
         } catch { fail(CWL("无法创建监听器：{1}", [String(describing: error)])) }
+    }
+    private func removeSession(_ id: UUID, state: SessionState) {
+        let media = state.media
+        state.media = nil
+        // Remove tracking before stopping media so its channel close callbacks cannot report twice.
+        sessions.removeValue(forKey: id)
+        connections.removeValue(forKey: id)
+        media?.stop()
+        if media != nil, activeMedia == nil {
+            reportMediaLost(CWL("CarPlay 控制连接已断开"))
+        }
+    }
+    private func reportMediaLost(_ reason: String) {
+        guard sawMediaInSession, !mediaLossReported else { return }
+        mediaLossReported = true
+        log(reason)
+        DispatchQueue.main.async { [weak self] in self?.onMediaLost?(reason) }
     }
     private func fail(_ message: String) {
         log(message); stopOnQueue()
@@ -375,14 +402,28 @@ final class NativeReceiver {
     }
     private func sendKeyFrameRequest() {
         guard keyframeWantedSince != nil else { return }
-        guard let media = sessions.values.first(where: { $0.media?.hasEventChannel == true })?.media else { return }
+        guard let media = sessions.values.first(where: { $0.media?.hasEventChannel == true })?.media else {
+            // Do not report media loss here: during initial startup media can exist
+            // briefly before the event channel connects. Real connection/channel
+            // failures are reported by removeSession() and onChannelLost instead.
+            keyframeWantedSince = nil
+            keyframeAttempts = 0
+            return
+        }
         keyframeAttempts += 1
         keyframeLastSent = .now()
-        guard media.requestKeyFrame() else { return }
+        guard media.requestKeyFrame() else {
+            keyframeWantedSince = nil
+            keyframeAttempts = 0
+            reportMediaLost(CWL("CarPlay 关键帧请求写入失败"))
+            return
+        }
         if keyframeAttempts == 1 { log(CWL("已请求关键帧（{1}）", [String(describing: keyframeReason)])) }
         guard keyframeAttempts < 8 else {
             log(CWL("iPhone 未响应关键帧请求（已重试 {1} 次），等待自然关键帧", [String(describing: keyframeAttempts)]))
-            keyframeWantedSince = nil; return
+            keyframeWantedSince = nil
+            reportMediaLost(CWL("CarPlay 未响应关键帧请求"))
+            return
         }
         let run = generation
         queue.asyncAfter(deadline: .now() + 1) { [weak self] in
@@ -420,6 +461,7 @@ final class NativeReceiver {
         diagnosticGap = 0; diagnosticWork = 0; diagnosticMainDelay = 0; diagnosticMainWork = 0
         #endif
         localSkipping = false; keyframeWantedSince = nil; keyframeLastSent = nil; keyframeAttempts = 0
+        sawMediaInSession = false; mediaLossReported = false
         touchSlots.reset()
         for connection in connections.values { connection.cancel() }
         connections.removeAll()
@@ -488,7 +530,16 @@ final class NativeReceiver {
             if state.media == nil {
                 let media = CarPlayMediaSession(queue: queue, secret: secret, peerAddress: state.peerAddress,
                                                 audioEnabled: configuration.audioEnabled, hevc: configuration.videoCodec == .h265)
+                self.sawMediaInSession = true
                 media.onLog = { [weak self] in self?.log($0) }
+                media.onChannelLost = { [weak self, weak media] reason in
+                    guard let self, let media else { return }
+                    self.queue.async { [weak self, weak media] in
+                        guard let self, let media,
+                              self.sessions.values.contains(where: { $0.media === media }) else { return }
+                        self.reportMediaLost(reason)
+                    }
+                }
                 if configuration.browserAudio {
                     media.onBrowserAudio = { [weak self] stream, buffer, stamp in
                         self?.videoOutput.appendAudio(buffer, stream: stream, stamp: stamp)
