@@ -14,7 +14,7 @@ HondaDash is a brand-new standalone iOS project for Wuyang-Honda, Sundiro Honda,
 
 
 [![Platform: iOS 16–18](https://img.shields.io/badge/iOS-16.0--18.x-blue)](#download--install)
-[![Version](https://img.shields.io/badge/version-0.2.0-brightgreen)](https://github.com/gcjer/HondaDash-iOS/releases/latest)
+[![Version](https://img.shields.io/badge/version-0.2.1-brightgreen)](https://github.com/gcjer/HondaDash-iOS/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-orange)](LICENSE)
 
 ---
