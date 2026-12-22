@@ -612,6 +612,16 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var displayedVideo = false
     private var identity: AccessoryIdentity?
     private var running = false
+    /// True while a media-lost session is waiting for the dashboard/Wi-Fi and rebuilding CarPlay.
+    private var reconnecting = false
+    private var reconnectTask: Task<Void, Never>?
+    private var reconnectGeneration = UUID()
+    private var reconnectAttempt = 0
+    private var reconnectNextProbeAt = Date()
+    private var reconnectLastWaitLog = Date.distantPast
+    private var reconnectLastProbeLog = Date.distantPast
+    private var reconnectAttemptInFlight = false
+    private var reconnectStartAttemptAt: Date?
     private var checkingForUpdates = false
     private var updateCheckTask: Task<Void, Never>?
     private var updateTimer: Timer?
@@ -913,12 +923,26 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         pictureInPicture.onRestore = { [weak self] in
             self?.hideFullscreen()
         }
-        receiver.onFailure = { [weak self] in self?.stop() }
+        receiver.onFailure = { [weak self] in
+            guard let self else { return }
+            if self.reconnecting {
+                self.log(CWL("自动重连：CarPlay 会话启动失败，继续等待重试"))
+                self.reconnectAttemptInFlight = false
+                self.reconnectStartAttemptAt = nil
+                self.teardownSessionForReconnect()
+                self.reconnectAttempt += 1
+                self.reconnectNextProbeAt = Date().addingTimeInterval(self.reconnectDelay(attempt: self.reconnectAttempt))
+                self.statusLabel.text = CWL("正在等待车机重连…")
+                self.refreshHomeUI()
+            } else {
+                self.stop()
+            }
+        }
         receiver.onMediaLost = { [weak self] reason in
             guard let self, self.running, self.modeControl.selectedSegmentIndex == 1,
                   self.outputMode == .honda else { return }
-            self.log(CWL("CarPlay 媒体中断，停止投屏：{1}", [reason]))
-            self.stop(statusMessage: CWL("CarPlay 连接已断开，请重新启动"))
+            self.log(CWL("CarPlay 媒体中断：{1}", [reason]))
+            self.beginReconnect(reason: reason)
         }
         bluetooth.onFailure = { [weak self] message in
             self?.stop()
@@ -970,10 +994,16 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         #endif
         wifiPathMonitor.pathUpdateHandler = { [weak self] _ in
             DispatchQueue.main.async {
-                self?.refreshNetworkAddresses()
-                self?.refreshHomeUI()
-                self?.refreshWiFiTab()
-                self?.reloadVisibleSettings()
+                guard let self else { return }
+                self.refreshNetworkAddresses()
+                self.refreshHomeUI()
+                self.refreshWiFiTab()
+                self.reloadVisibleSettings()
+                if self.reconnecting {
+                    self.reconnectNextProbeAt = Date()
+                    self.statusLabel.text = CWL("Wi-Fi 已变化，正在重新探测车机…")
+                    self.refreshHomeUI()
+                }
             }
         }
         wifiPathMonitor.start(queue: DispatchQueue(label: "CarWithin.wifiPath"))
@@ -1688,6 +1718,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
         if value == CWL("已停止") { return CWL("已停止") }
         if value == CWL("准备就绪") || value == CWL("可以开始连接") { return CWL("准备就绪") }
+        if reconnecting { return CWL("连接中") }
         if value.contains("正在显示") || lower.contains("displaying") { return CWL("运行中") }
         if value.contains("失败") || value.contains("异常") || value.contains("不可用")
             || value.contains("未获得") || value.contains("无法") || value.contains("请先")
@@ -1717,7 +1748,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             wifiStatusValueLabel.text = CWL("未选择 Wi-Fi")
         }
         if outputMode == .honda {
-            if cfmotoOutputConnected || instrumentStatusConnected {
+            if reconnecting {
+                instrumentStatusValueLabel.text = CWL("重连中…")
+            } else if cfmotoOutputConnected || instrumentStatusConnected {
                 instrumentStatusValueLabel.text = CWL("已连接")
             } else if instrumentStatusProbing && !instrumentStatusChecked {
                 instrumentStatusValueLabel.text = CWL("检测中…")
@@ -1727,7 +1760,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         } else {
             instrumentStatusValueLabel.text = CWL("不适用")
         }
-        if running, outputMode == .honda {
+        if reconnecting {
+            playbackStatusValueLabel.text = CWL("等待重连…")
+        } else if running, outputMode == .honda {
             if cfmotoOutputProjecting {
                 let state = cfmotoStatus.text ?? ""
                 let parts = state.components(separatedBy: " · ")
@@ -1812,6 +1847,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         )
         if remote {
             quickSubtitleLabel.text = CWL("选择 iPad 接收端 → 启动投送")
+        } else if reconnecting {
+            quickSubtitleLabel.text = CWL("正在等待车机 Wi-Fi / 投屏页面，自动重连中…")
         } else if local {
             quickSubtitleLabel.text = CWL("连接仪表 Wi-Fi 后启动 CarPlay")
         } else {
@@ -2776,47 +2813,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
         if modeControl.selectedSegmentIndex == 1 {
             guard let identity else { return }
-            guard let address = localCarPlayAddress else {
+            guard localCarPlayAddress != nil else {
                 waitForLocalNetwork(waitingForVehicle: outputMode.usesInstrumentWiFi)
                 return
             }
-            var config = ReceiverConfiguration(name: nameField.text ?? "Honda", address: address,
-                ssid: ssidField.text ?? "", password: password, wifiChannel: channel, audioEnabled: soundOutput != .phone,
-                videoOutputPort: outputPort, secureVideoOutputPort: httpsPort,
-                deviceID: ReceiverConfiguration.persistentDeviceID())
-            if !restartingAutomatically { autoRestarts = 0; lightLevel = 0; reportedScreen = nil; primaryViewer = nil }
-            configureDisplay(&config)
-            do { try config.validate(requiresWiFiCredentials: requiresWiFiCredentials) } catch {
-                    log(CWL("无法启动本田 CarPlay：{1}", [String(describing: error.localizedDescription)]))
-                revealSettings(); statusLabel.text = error.localizedDescription; return
-            }
-            liveDisplay = DisplayPlan(width: config.width, height: config.height, fps: config.maxFPS,
-                                      codec: config.videoCodec, iconWidthMM: config.widthPhysicalMM)
-            updateVideoAspect()
-            guard saveSettings(config) else { return }
-            sessionHasVehicleButton = CarPlayInfo.vehicleButtonSize(in: config) != nil
-            // Activate while foregrounded, before the virtual CarPlay route is selected.
-            // Waiting until willResignActive can fail to acquire an audio session on CarAudio.
-            if keepAliveSwitch.isOn { keepAlive.start() }
-            view.endEditing(true)
-            running = true; modeControl.isEnabled = false; setEditing(false)
-            antBMS.recordingVehicleName = headUnitOutput.selectedTitle
-            antBMS.setReceiving(true)
-            startButton.setTitle(CWL("停止 CarPlay"), for: .normal)
-            startButton.configuration?.image = UIImage(systemName: "stop.fill")
-            statusLabel.text = CWL("正在启动 CarPlay…")
-            UIApplication.shared.isIdleTimerDisabled = true
-            let startupID = UUID()
-            localStartupID = startupID
-            receiver.onListening = { [weak self] port in
-                guard let self, self.running, self.localStartupID == startupID else { return }
-                var live = config; live.port = port
-                self.controlBrowser.start()
-                self.sameDevice.start(configuration: live, identity: identity)
-            }
-            prepareExternalOutput(configuration: config)
-            receiver.start(configuration: config, identity: identity, preferredViewer: primaryViewer)
-            watchStartupAddress(address)
+            _ = startHondaCarPlaySession(automaticReconnect: false)
             return
         }
         guard let identity else { return }
@@ -2851,6 +2852,262 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
         prepareExternalOutput(configuration: config)
         receiver.start(configuration: config, identity: identity)
+    }
+
+    private func startHondaCarPlaySession(automaticReconnect: Bool) -> Bool {
+        guard let identity, let address = localCarPlayAddress else { return false }
+        let channel = UInt8(channelField.text ?? "") ?? 36
+        guard (1...196).contains(channel) else {
+            statusLabel.text = CWL("兼容信道请输入 1–196，或留空使用默认值 36。")
+            return false
+        }
+        let requiresWiFiCredentials = needsNetworkDetails
+        guard !requiresWiFiCredentials || openNetworkSwitch.isOn || !(passwordField.text ?? "").isEmpty else {
+            statusLabel.text = CWL("请输入 Wi-Fi 密码；开放网络请选择“无密码”。")
+            return false
+        }
+        let password = !requiresWiFiCredentials || openNetworkSwitch.isOn ? "" : (passwordField.text ?? "")
+        var config = ReceiverConfiguration(name: nameField.text ?? "Honda", address: address,
+            ssid: ssidField.text ?? "", password: password, wifiChannel: channel, audioEnabled: soundOutput != .phone,
+            videoOutputPort: nil, secureVideoOutputPort: nil,
+            deviceID: ReceiverConfiguration.persistentDeviceID())
+        if automaticReconnect || !restartingAutomatically {
+            autoRestarts = 0; lightLevel = 0; reportedScreen = nil; primaryViewer = nil
+        }
+        configureDisplay(&config)
+        do { try config.validate(requiresWiFiCredentials: requiresWiFiCredentials) } catch {
+            log(CWL("无法启动本田 CarPlay：{1}", [String(describing: error.localizedDescription)]))
+            if !automaticReconnect { revealSettings() }
+            statusLabel.text = error.localizedDescription
+            return false
+        }
+        liveDisplay = DisplayPlan(width: config.width, height: config.height, fps: config.maxFPS,
+                                  codec: config.videoCodec, iconWidthMM: config.widthPhysicalMM)
+        updateVideoAspect()
+        guard saveSettings(config) else { return false }
+        sessionHasVehicleButton = CarPlayInfo.vehicleButtonSize(in: config) != nil
+        // Activate while foregrounded, before the virtual CarPlay route is selected.
+        // Waiting until willResignActive can fail to acquire an audio session on CarAudio.
+        if keepAliveSwitch.isOn { keepAlive.start() }
+        view.endEditing(true)
+        running = true; modeControl.isEnabled = false; setEditing(false)
+        antBMS.recordingVehicleName = headUnitOutput.selectedTitle
+        antBMS.setReceiving(true)
+        startButton.setTitle(CWL("停止 CarPlay"), for: .normal)
+        startButton.configuration?.image = UIImage(systemName: "stop.fill")
+        statusLabel.text = automaticReconnect ? CWL("正在重建 CarPlay 连接…") : CWL("正在启动 CarPlay…")
+        UIApplication.shared.isIdleTimerDisabled = true
+        let startupID = UUID()
+        localStartupID = startupID
+        receiver.onListening = { [weak self] port in
+            guard let self, self.running, self.localStartupID == startupID else { return }
+            var live = config; live.port = port
+            self.controlBrowser.start()
+            self.sameDevice.start(configuration: live, identity: identity)
+            if automaticReconnect { self.finishReconnect() }
+        }
+        prepareExternalOutput(configuration: config)
+        receiver.start(configuration: config, identity: identity, preferredViewer: primaryViewer)
+        if !automaticReconnect { watchStartupAddress(address) }
+        return true
+    }
+
+    private func beginReconnect(reason: String) {
+        guard running, !reconnecting, modeControl.selectedSegmentIndex == 1, outputMode == .honda else { return }
+        reconnecting = true
+        reconnectAttempt = 0
+        reconnectNextProbeAt = Date()
+        reconnectLastWaitLog = .distantPast
+        reconnectLastProbeLog = .distantPast
+        reconnectAttemptInFlight = false
+        reconnectStartAttemptAt = nil
+        reconnectGeneration = UUID()
+        instrumentAutoStartSuppressed = nil
+        log(CWL("自动重连：开始（{1}），等待车机 Wi-Fi / 投屏页面", [reason]))
+        teardownSessionForReconnect()
+        if keepAliveSwitch.isOn {
+            if keepAlive.isRunning || keepAlive.start() {
+                log(CWL("自动重连：保留后台保持"))
+            } else {
+                log(CWL("自动重连：后台保持启动失败，切到后台可能无法继续"))
+            }
+        } else {
+            log(CWL("自动重连：后台保持未开启，切到后台可能无法继续"))
+        }
+        statusLabel.text = CWL("CarPlay 连接已断开，正在等待车机重连…")
+        refreshHomeUI()
+        startReconnectLoop()
+    }
+
+    private func teardownSessionForReconnect() {
+        probeSkipped = false
+        probingBeforeStart = false
+        startupProbeGeneration = UUID()
+        instrumentAutoStartGeneration = UUID()
+        antBMS.setReceiving(false)
+        localStartupID = nil
+        networkStartupTask?.cancel(); networkStartupTask = nil
+        waitingForNetwork = false
+        clearStartupHint()
+        airPlayReady = false
+        airPlayItemObservation = nil
+        airPlayRouteObservation = nil
+        airPlayTimeObservation = nil
+        airPlayHealthTimer?.invalidate(); airPlayHealthTimer = nil
+        airPlayLastVideoAt = nil; airPlayWaitingSince = nil
+        airPlaySourceWasStale = false
+        airPlayPlayer?.pause()
+        airPlayPlayer?.replaceCurrentItem(with: nil)
+        airPlayPlayer?.allowsExternalPlayback = false
+        airPlayPlayer = nil
+        airPlayStreamID = nil; airPlayStreamURL = nil
+        airPlayRetryButton.isHidden = true
+        updateAirPlayStatus(CWL("等待启动 CarPlay。"))
+        updateCarLifeStatus(CWL("等待启动 CarPlay。"))
+        sessionHasVehicleButton = false
+        screenAdaptation?.cancel(); screenAdaptation = nil
+        reportedScreen = nil; primaryViewer = nil; pendingRestartReason = nil
+        pictureInPicture.stop(); skippedLocalVideo = false
+        hideFullscreen(); videoActions.isHidden = true; controlBar.isHidden = true
+        displayedVideo = false; didRequestImmediatePiP = false
+        videoSurface.reset(); inlineVideoContainer.isHidden = true
+        receiver.onListening = nil; bluetooth.stop(); sameDevice.stop(); controlBrowser.stop(); receiver.stop()
+        receiverBrowser.stop()
+        cfmotoOutputConnected = false
+        cfmotoOutputProjecting = false
+        cfmotoOutputConnecting = false
+        updateCfmotoStatus(CWL("正在等待车机重连…"))
+        instrumentStatusGeneration = UUID()
+        instrumentStatusChecked = false
+        instrumentStatusConnected = false
+        instrumentStatusProbing = false
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    private func startReconnectLoop() {
+        reconnectTask?.cancel()
+        let generation = reconnectGeneration
+        reconnectTask = Task { [weak self] in
+            var attempt = 0
+            while !Task.isCancelled {
+                guard let self, self.running, self.reconnecting,
+                      self.reconnectGeneration == generation else { return }
+                if self.reconnectAttemptInFlight {
+                    if let startedAt = self.reconnectStartAttemptAt,
+                       Date().timeIntervalSince(startedAt) >= 15 {
+                        self.log(CWL("自动重连：启动 CarPlay 会话超时，重新等待"))
+                        self.reconnectAttemptInFlight = false
+                        self.reconnectStartAttemptAt = nil
+                        self.teardownSessionForReconnect()
+                        attempt += 1
+                        self.reconnectAttempt = attempt
+                        self.reconnectNextProbeAt = Date().addingTimeInterval(self.reconnectDelay(attempt: attempt))
+                        self.statusLabel.text = CWL("正在等待车机重连…")
+                        self.refreshHomeUI()
+                    }
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    continue
+                }
+                guard let local = self.localCarPlayAddress else {
+                    let now = Date()
+                    if now.timeIntervalSince(self.reconnectLastWaitLog) >= 30 {
+                        self.reconnectLastWaitLog = now
+                        self.log(CWL("自动重连：等待车机 Wi-Fi（本机尚无 IPv4）"))
+                        self.statusLabel.text = CWL("正在等待连接车机 Wi-Fi…")
+                        self.refreshHomeUI()
+                    }
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    continue
+                }
+                let typed = (self.cfmotoAddressField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let target = typed.isEmpty ? (PxcConnection.gateway(for: local) ?? "") : typed
+                guard !target.isEmpty, CfmotoOutput.sameSubnet(local, target) else {
+                    let now = Date()
+                    if now.timeIntervalSince(self.reconnectLastWaitLog) >= 30 {
+                        self.reconnectLastWaitLog = now
+                        self.log(CWL("自动重连：等待与仪表 {1} 同网段的本机地址（当前 {2}）", [target, local]))
+                        self.statusLabel.text = CWL("正在等待连接车机 Wi-Fi…")
+                        self.refreshHomeUI()
+                    }
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    continue
+                }
+                let now = Date()
+                if now < self.reconnectNextProbeAt {
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    continue
+                }
+                let outcome = await self.probeDashboardForReconnect(localIP: local, targetIP: target)
+                guard !Task.isCancelled, self.running, self.reconnecting,
+                      self.reconnectGeneration == generation else { return }
+                if outcome.verified {
+                    self.log(CWL("自动重连：探测 {1}:10930 通过，重建 CarPlay 会话", [target]))
+                    self.reconnectAttemptInFlight = true
+                    self.reconnectStartAttemptAt = Date()
+                    self.statusLabel.text = CWL("车机已响应，正在重建 CarPlay 连接…")
+                    self.refreshHomeUI()
+                    if !self.startHondaCarPlaySession(automaticReconnect: true) {
+                        self.reconnectAttemptInFlight = false
+                        self.reconnectStartAttemptAt = nil
+                        attempt += 1
+                        self.reconnectAttempt = attempt
+                        let delay = self.reconnectDelay(attempt: attempt)
+                        self.reconnectNextProbeAt = Date().addingTimeInterval(delay)
+                        self.log(CWL("自动重连：启动 CarPlay 会话失败，{1} 秒后重试", [String(format: "%.1f", delay)]))
+                        self.statusLabel.text = CWL("正在等待车机重连…")
+                        self.refreshHomeUI()
+                    }
+                } else {
+                    attempt += 1
+                    self.reconnectAttempt = attempt
+                    let delay = self.reconnectDelay(attempt: attempt)
+                    self.reconnectNextProbeAt = Date().addingTimeInterval(delay)
+                    let stamp = Date()
+                    if attempt == 1 || stamp.timeIntervalSince(self.reconnectLastProbeLog) >= 30 {
+                        self.reconnectLastProbeLog = stamp
+                        self.log(CWL("自动重连：仪表 {1}:10930 未响应（第 {2} 次）：{3}，继续等待打开投屏页", [target, String(attempt), outcome.detail]))
+                    }
+                    self.statusLabel.text = CWL("正在等待车机进入投屏页面…")
+                    if attempt == 1 || attempt % 10 == 0 { self.refreshHomeUI() }
+                }
+                try? await Task.sleep(nanoseconds: 300_000_000)
+            }
+        }
+    }
+
+    private func probeDashboardForReconnect(localIP: String, targetIP: String) async -> PxcAutoStartProbe.Outcome {
+        await withCheckedContinuation { (continuation: CheckedContinuation<PxcAutoStartProbe.Outcome, Never>) in
+            DispatchQueue.global(qos: .utility).async {
+                continuation.resume(returning: PxcAutoStartProbe.check(localIP: localIP, targetIP: targetIP))
+            }
+        }
+    }
+
+    private func reconnectDelay(attempt: Int) -> TimeInterval {
+        let delays: [TimeInterval] = [1.0, 2.0, 3.0, 5.0, 10.0]
+        return delays[min(max(attempt - 1, 0), delays.count - 1)]
+    }
+
+    private func finishReconnect() {
+        guard reconnecting else { return }
+        reconnecting = false
+        reconnectAttemptInFlight = false
+        reconnectStartAttemptAt = nil
+        reconnectTask?.cancel(); reconnectTask = nil
+        reconnectGeneration = UUID()
+        reconnectAttempt = 0
+        log(CWL("自动重连：CarPlay 接收已重新启动，等待仪表回连"))
+        statusLabel.text = CWL("正在连接 CarPlay…")
+        refreshHomeUI()
+    }
+
+    private func cancelReconnect() {
+        reconnectTask?.cancel(); reconnectTask = nil
+        reconnectGeneration = UUID()
+        reconnectAttemptInFlight = false
+        reconnectStartAttemptAt = nil
+        reconnectAttempt = 0
+        reconnecting = false
     }
 
     private var localCarPlayAddress: String? {
@@ -2909,7 +3166,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             var lostAddress = false
             for _ in 0..<90 {
                 try? await Task.sleep(nanoseconds: 500_000_000)
-                guard !Task.isCancelled, let self, self.running, !self.displayedVideo else { return }
+                guard !Task.isCancelled, let self, self.running, !self.displayedVideo, !self.reconnecting else { return }
                 let address = self.localCarPlayAddress
                 self.refreshNetworkAddresses()
                 if address == nil { lostAddress = true }
@@ -2929,12 +3186,17 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     }
 
     private func stop(keepVehicleNavigation: Bool = false, suppressAutoStart: Bool = false, statusMessage: String? = nil) {
+        cancelReconnect()
         // 用户主动停止后，允许下次启动重新尝试自动探测。
         probeSkipped = false
         probingBeforeStart = false
         startupProbeGeneration = UUID()
         instrumentAutoStartGeneration = UUID()
-        if suppressAutoStart { instrumentAutoStartSuppressed = instrumentAutoStartEndpoint()?.key }
+        if suppressAutoStart {
+            instrumentAutoStartSuppressed = instrumentAutoStartEndpoint()?.key
+        } else {
+            instrumentAutoStartSuppressed = nil
+        }
         if !keepVehicleNavigation {
             antBMS.setReceiving(false)
         }
@@ -3007,7 +3269,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         DispatchQueue.main.asyncAfter(deadline: .now() + 5, execute: task)
     }
     private func ensureInstrumentStatusTimer() {
-        guard UIApplication.shared.applicationState == .active,
+        guard UIApplication.shared.applicationState == .active, !reconnecting,
               outputMode == .honda, modeControl.selectedSegmentIndex == 1 else {
             instrumentStatusTimer?.invalidate()
             instrumentStatusTimer = nil
@@ -3022,7 +3284,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func probeInstrumentStatus() {
         guard outputMode == .honda, modeControl.selectedSegmentIndex == 1,
               UIApplication.shared.applicationState == .active,
-              !waitingForNetwork, !instrumentStatusProbing else { return }
+              !reconnecting, !waitingForNetwork, !instrumentStatusProbing else { return }
         if cfmotoOutputConnected {
             instrumentStatusChecked = true
             instrumentStatusConnected = true
@@ -3066,7 +3328,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         ensureInstrumentAutoStartTimer()
     }
     private func ensureInstrumentAutoStartTimer() {
-        guard instrumentAutoStartSwitch.isOn, UIApplication.shared.applicationState == .active else {
+        guard instrumentAutoStartSwitch.isOn, !reconnecting, UIApplication.shared.applicationState == .active else {
             if instrumentAutoStartTimer != nil {
                 instrumentAutoStartTimer?.invalidate(); instrumentAutoStartTimer = nil
                 log(CWL("自动启动：定时器已停止（开关关闭或 App 不在前台）"))
@@ -3090,7 +3352,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     }
     private func probeInstrumentAutoStart() {
         guard instrumentAutoStartSwitch.isOn, UIApplication.shared.applicationState == .active,
-              !instrumentAutoStartProbing, !running, !waitingForNetwork else { return }
+              !reconnecting, !instrumentAutoStartProbing, !running, !waitingForNetwork else { return }
         guard modeControl.selectedSegmentIndex == 1 else {
             reportInstrumentAutoStartBlocked(CWL("当前不是本机 CarPlay 模式"))
             return
@@ -3156,7 +3418,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                       self.modeControl.selectedSegmentIndex == 1,
                       UIApplication.shared.applicationState == .active, self.presentedViewController == nil,
                       self.instrumentAutoStartEndpoint()?.key == endpoint.key else { return }
-                self.instrumentAutoStartSuppressed = endpoint.key
                 self.log("自动启动：已核对 PXC 探测应答，启动 CarPlay")
                 self.toggleReceiver()
             }
@@ -3242,6 +3503,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         guard running else { return }
         // Normally already running; retry if foreground activation failed.
         if keepAliveSwitch.isOn { keepAlive.start() }
+        if reconnecting { return }
         if pausesLocalPreviewWhenInactive {
             receiver.setLocalVideoEnabled(false)
             skippedLocalVideo = true
@@ -3262,6 +3524,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
         pictureInPicture.returnedToForeground()
         receiver.setLocalVideoEnabled(true)
+        if reconnecting {
+            if keepAliveSwitch.isOn, !keepAlive.isRunning { _ = keepAlive.start() }
+            reconnectNextProbeAt = Date()
+            refreshHomeUI()
+            return
+        }
         if running { UIApplication.shared.isIdleTimerDisabled = true }
         resumeLocalVideo()
         pictureInPicture.sourceMayBeReady()
@@ -3400,6 +3668,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             if !waitingForNetwork { modeChanged() }
             return
         }
+        if reconnecting {
+            reconnectNextProbeAt = Date()
+            refreshHomeUI()
+            return
+        }
         // Light/dark changes were ignored while off screen; send the current state once.
         DispatchQueue.main.async { [weak self] in self?.applyAppearance() }
     }
@@ -3419,7 +3692,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         // before deciding the session cannot survive in the background.
         if keepAliveSwitch.isOn, !keepAlive.isRunning, keepAlive.start() { log(CWL("后台保持在进入后台时重试成功")) }
         if canRunInBackground {
-            log(keepAlive.isRunning ? CWL("App 已进入后台，CarPlay 继续运行") : CWL("App 已进入后台，由画中画保持运行"))
+            if reconnecting {
+                log(CWL("App 已进入后台，自动重连继续运行"))
+            } else {
+                log(keepAlive.isRunning ? CWL("App 已进入后台，CarPlay 继续运行") : CWL("App 已进入后台，由画中画保持运行"))
+            }
         } else {
             log(CWL("App 已进入后台且没有画中画或后台保持，iOS 会挂起 App，已停止 CarPlay"))
             stop()

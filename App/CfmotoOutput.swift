@@ -247,10 +247,9 @@ final class CfmotoOutput {
             report("正在连接\(profile.label)仪表…")
             DispatchQueue.global(qos: .userInitiated).async { [self] in
                 var retryAttempt = 0
-                let retryDelays = [1.5, 3.0, 5.0]
-                var disconnectedSince: TimeInterval?
-                let maxReconnectDuration: TimeInterval = 180
+                let retryDelays = [1.5, 3.0, 5.0, 10.0]
                 var lastWiFiWaitLog = -Double.infinity
+                var lastProbeWaitLog = -Double.infinity
                 while active {
                     // 熄火/切换 Wi-Fi 后本机 IP 会变，必须每次重连前重新取；
                     // 否则会一直绑定已经不存在的旧地址，报 49 (EADDRNOTAVAIL) 无限重连。
@@ -272,6 +271,23 @@ final class CfmotoOutput {
                     if fresh != localAddress {
                         onLog("\(profile.label) 本机地址已更新为 \(fresh)")
                         localAddress = fresh
+                    }
+                    // 轻量预探测：车机投屏页面未打开时不要反复占用 10922/10921/10920
+                    // 和完整握手（每次失败要等 20 秒）。继续等待，直到页面打开。
+                    if !profile.discoversEasyConn {
+                        let probe = PxcAutoStartProbe.check(localIP: localAddress, targetIP: targetAddress)
+                        if !probe.verified {
+                            retryAttempt += 1
+                            let delay = retryDelays[min(retryAttempt - 1, retryDelays.count - 1)]
+                            let now = ProcessInfo.processInfo.systemUptime
+                            if retryAttempt == 1 || now - lastProbeWaitLog >= 30 {
+                                lastProbeWaitLog = now
+                                onLog("\(profile.label)仪表 \(targetAddress):10930 未响应（\(probe.detail)），继续等待投屏页面…")
+                            }
+                            report("\(profile.label)等待仪表进入投屏页面…")
+                            sleepWhileActive(delay)
+                            continue
+                        }
                     }
                     let conn = PxcConnection(localIP: localAddress, targetIP: targetAddress,
                                              phone: phone, dashboard: profile.label, sizeCap: profile.sizeCap, discoversEasyConn: profile.discoversEasyConn,
@@ -369,14 +385,14 @@ final class CfmotoOutput {
                                 guard let recovered else { throw TailingError.timeout("等待 H.264 编码画面") }
                                 lastEncodedData = recovered.data
                                 try conn.sendH264(recovered.data)
-                                retryAttempt = 0; disconnectedSince = nil
+                                retryAttempt = 0
                                 first = false
                                 report("正在投屏 · \(encodeWidth)×\(encodeHeight) · H.264")
                                 continue
                             }
                             lastEncodedData = result.data
                             try conn.sendH264(result.data)
-                            retryAttempt = 0; disconnectedSince = nil
+                            retryAttempt = 0
                             first = false
                             report("正在投屏 · \(encodeWidth)×\(encodeHeight) · H.264")
                         }
@@ -386,19 +402,11 @@ final class CfmotoOutput {
                                 onLog("\(profile.label)输出失败：\(error.localizedDescription)")
                                 break
                             }
-                            let now = ProcessInfo.processInfo.systemUptime
-                            if disconnectedSince == nil { disconnectedSince = now }
-                            if let since = disconnectedSince, now - since >= maxReconnectDuration {
-                                onLog("\(profile.label)连续 3 分钟无法连接仪表，已自动停止以节省后台资源")
-                                report("\(profile.label)持续连接失败，已自动停止")
-                                clearConnection(conn)
-                                conn.close()
-                                onGiveUp?()
-                                break
-                            }
                             let delay = retryDelays[min(retryAttempt, retryDelays.count - 1)]
                             retryAttempt += 1
-                            onLog("\(profile.label)输出中断（\(error.localizedDescription)），\(String(format: "%.1f", delay)) 秒后自动重连（第 \(retryAttempt) 次）")
+                            if retryAttempt <= 3 || retryAttempt % 6 == 0 {
+                                onLog("\(profile.label)输出中断（\(error.localizedDescription)），\(String(format: "%.1f", delay)) 秒后自动重连（第 \(retryAttempt) 次）")
+                            }
                             report("\(profile.label)断开，正在重连…")
                             clearConnection(conn)
                             conn.close()
