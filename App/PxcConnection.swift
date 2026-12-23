@@ -1,5 +1,15 @@
 import Foundation
 
+/// 本机定位快照，供 PXC 0x10430（仪表查询位置）回包使用。
+struct PxcGpsFix: Equatable, Sendable {
+    let latitude: Double
+    let longitude: Double
+    let speed: Double
+    let altitude: Double
+    let course: Double
+    let timestampMilliseconds: Int64
+}
+
 /// 仪表（MotoPlay / EasyConn / PXC）会话。
 ///
 /// 拓扑和台铃/极核不同，是官方 APP 实车抓包确认的那一套：
@@ -27,6 +37,8 @@ final class PxcConnection: @unchecked Sendable {
         static let clientInfo: UInt32 = 0x10010
         static let querySpeed: UInt32 = 0x10690
         static let checkSN: UInt32 = 0x103e0
+        /// 仪表向手机查询当前定位（官方 EasyConn 的 ECP_C2P_QUERY_GPS）。
+        static let queryGPS: UInt32 = 0x10430
         static let heartbeat: UInt32 = 0x70000000
         static let probe: UInt32 = 0x70000010
         static let probeAck: UInt32 = 0x70000011
@@ -53,6 +65,7 @@ final class PxcConnection: @unchecked Sendable {
     private let onTouchEdge: (() -> Void)?
     private var lastTouchPoint: TouchPoint?
     private let identityProvider: () throws -> TailingIdentity
+    private let gpsProvider: (() -> PxcGpsFix?)?
     private let log: (String) -> Void
 
     private let condition = NSCondition()
@@ -70,6 +83,7 @@ final class PxcConnection: @unchecked Sendable {
     private var frameRequested = false
     private var negotiated = MediaSize(width: 800, height: 384, fps: 30)
     private var framesSent = 0
+    private var lastGPSAvailableLogged: Bool?
 
     init(localIP: String, targetIP: String, phone: TailingPhoneInfo, dashboard: String,
          sizeCap: InstrumentFrameSize? = nil,
@@ -78,6 +92,7 @@ final class PxcConnection: @unchecked Sendable {
          onTouch: (([TouchPoint]) -> Void)? = nil,
          onNightMode: ((Bool) -> Void)? = nil,
          onTouchEdge: (() -> Void)? = nil,
+         gpsProvider: (() -> PxcGpsFix?)? = nil,
          log: @escaping (String) -> Void) {
         self.discoversEasyConn = discoversEasyConn
         self.onTouch = onTouch
@@ -89,6 +104,7 @@ final class PxcConnection: @unchecked Sendable {
         self.dashboard = dashboard
         self.sizeCap = sizeCap
         self.identityProvider = identityProvider
+        self.gpsProvider = gpsProvider
         self.log = log
     }
 
@@ -111,6 +127,31 @@ final class PxcConnection: @unchecked Sendable {
         let reportedFPS: UInt32?
         let encoder: UInt32
         let extensionFlag: UInt8
+    }
+
+    /// 0x10431 回包：官方 EasyConn 在无定位时回 {"status":false}，有定位时回经纬度、
+    /// 速度、海拔、航向和时间。仪表轮询这个命令来显示当前城市/位置；空回包会退回默认城市。
+    /// 兼容官方反编译记录中的 "lit"（经度）以及常见的 lon/lng 字段名。
+    static func gpsReply(_ fix: PxcGpsFix?) throws -> Data {
+        guard let fix,
+              fix.latitude.isFinite, fix.longitude.isFinite,
+              (-90...90).contains(fix.latitude), (-180...180).contains(fix.longitude) else {
+            return try TailingProtocol.json(["status": false])
+        }
+        let speed = fix.speed.isFinite ? max(0, fix.speed) : 0
+        let altitude = fix.altitude.isFinite ? fix.altitude : 0
+        let course = fix.course.isFinite && fix.course >= 0 ? fix.course : 0
+        return try TailingProtocol.json([
+            "status": true,
+            "lat": fix.latitude,
+            "lon": fix.longitude,
+            "lit": fix.longitude,
+            "lng": fix.longitude,
+            "speed": speed,
+            "altitude": altitude,
+            "course": course,
+            "time": fix.timestampMilliseconds
+        ])
     }
 
     static func captureConfiguration(_ body: Data) throws -> CaptureConfiguration {
@@ -264,6 +305,20 @@ final class PxcConnection: @unchecked Sendable {
             try reply(socket, request.command, payload: Data())
         case Command.checkSN:
             try checkSerialNumber(socket, request)
+        case Command.queryGPS:
+            // 仪表周期询问手机位置（0x10430）。不能只回空 +1，否则仪表保持默认城市
+            // 或显示不出位置，必须开官方 App 才能刷新。保留请求的 identifier。
+            let fix = gpsProvider?()
+            let payload = try Self.gpsReply(fix)
+            try socket.write(TailingProtocol.control(request.command &+ 1, identifier: request.identifier, payload: payload))
+            let available = fix != nil
+            condition.lock()
+            let statusChanged = lastGPSAvailableLogged != available
+            lastGPSAvailableLogged = available
+            condition.unlock()
+            if statusChanged || DiagnosticLog.verbose {
+                log("\(dashboard) 仪表查询定位 → \(available ? "已回复本机位置" : "暂无可用定位（回 status:false）")")
+            }
         case Command.heartbeat:
             try reply(socket, request.command, payload: Data())
         case 0x10040, 0x10740:

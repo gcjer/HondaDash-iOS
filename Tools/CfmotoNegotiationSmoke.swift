@@ -24,7 +24,21 @@ func cfmotoNegotiationSmoke() throws {
         do { _ = try PxcConnection.validatedMediaSize(invalid); fatalError("Accepted invalid PXC media configuration") }
         catch TailingError.protocolFailure { }
     }
-    print("PASS: 春风媒体配置长度、尺寸、默认帧率、短配置、编码字段兼容与尺寸安全边界")
+    // PXC 0x10430 定位回包：无定位返回 status=false；有定位包含官方兼容字段。
+    let noFix = try TailingProtocol.object(try PxcConnection.gpsReply(nil))
+    precondition(noFix["status"] as? Bool == false && noFix["lat"] == nil && noFix["lon"] == nil)
+    let fix = PxcGpsFix(latitude: 31.2304, longitude: 121.4737, speed: 12.5,
+                        altitude: 8.0, course: 90.0, timestampMilliseconds: 1_700_000_000_000)
+    let located = try TailingProtocol.object(try PxcConnection.gpsReply(fix))
+    precondition(located["status"] as? Bool == true)
+    precondition((located["lat"] as? Double) == 31.2304 && (located["lon"] as? Double) == 121.4737)
+    precondition((located["lit"] as? Double) == 121.4737 && (located["lng"] as? Double) == 121.4737)
+    precondition((located["speed"] as? Double) == 12.5 && (located["altitude"] as? Double) == 8.0)
+    precondition((located["course"] as? Double) == 90.0 && (located["time"] as? NSNumber)?.int64Value == 1_700_000_000_000)
+    let invalidFix = PxcGpsFix(latitude: 200, longitude: 121, speed: 0, altitude: 0, course: 0, timestampMilliseconds: 0)
+    let rejectedFix = try TailingProtocol.object(try PxcConnection.gpsReply(invalidFix))
+    precondition(rejectedFix["status"] as? Bool == false)
+    print("PASS: 春风媒体配置长度、尺寸、默认帧率、短配置、编码字段兼容、尺寸安全边界与 PXC 定位回包")
 }
 
 func zeehoAE6SizeSmoke() throws {

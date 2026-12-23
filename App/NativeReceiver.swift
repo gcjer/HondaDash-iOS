@@ -1,6 +1,94 @@
 import Foundation
 import Network
 import CoreGraphics
+import CoreLocation
+
+/// 仪表位置查询（PXC 0x10430）的本机定位来源。只在 PXC/EasyConn 会话期间更新，
+/// 无权限或尚无定位时回包 {"status":false}。
+final class DashboardLocationProvider: NSObject, CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private let lock = NSLock()
+    private var latest: PxcGpsFix?
+    private var wantsUpdates = false
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 5
+    }
+
+    func start() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.wantsUpdates = true
+            switch self.manager.authorizationStatus {
+            case .notDetermined:
+                self.manager.requestWhenInUseAuthorization()
+            case .authorizedAlways, .authorizedWhenInUse:
+                self.seedLastKnown()
+                self.manager.startUpdatingLocation()
+            case .denied, .restricted:
+                break
+            @unknown default:
+                break
+            }
+        }
+    }
+
+    private func seedLastKnown() {
+        guard let location = manager.location, location.horizontalAccuracy >= 0 else { return }
+        record(location)
+    }
+
+    func stop() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.wantsUpdates = false
+            self.manager.stopUpdatingLocation()
+        }
+    }
+
+    func fix() -> PxcGpsFix? {
+        lock.lock()
+        defer { lock.unlock() }
+        return latest
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        guard wantsUpdates else { return }
+        switch manager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            seedLastKnown()
+            manager.startUpdatingLocation()
+        case .notDetermined:
+            break
+        case .denied, .restricted:
+            manager.stopUpdatingLocation()
+        @unknown default:
+            break
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last, location.horizontalAccuracy >= 0 else { return }
+        record(location)
+    }
+
+    private func record(_ location: CLLocation) {
+        let fix = PxcGpsFix(latitude: location.coordinate.latitude,
+                            longitude: location.coordinate.longitude,
+                            speed: location.speed >= 0 ? location.speed : 0,
+                            altitude: location.verticalAccuracy >= 0 ? location.altitude : 0,
+                            course: location.course >= 0 ? location.course : 0,
+                            timestampMilliseconds: Int64((location.timestamp.timeIntervalSince1970 * 1000).rounded()))
+        lock.lock()
+        latest = fix
+        lock.unlock()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+}
 
 /// All listener/session state is confined to queue. UI callbacks are always main-thread.
 final class NativeReceiver {
@@ -68,6 +156,7 @@ final class NativeReceiver {
     private let motorcyclePXC = CfmotoOutput(name: "motorcycle-pxc")
     private let cfmoto5 = CfmotoOutput(name: "cfmoto5")
     private let cfmoto62 = CfmotoOutput(name: "cfmoto62")
+    private let dashboardLocation = DashboardLocationProvider()
     var onCfmotoState: ((String) -> Void)?
     /// 仪表协商尺寸与本次渲染尺寸不一致：(仪表宽, 仪表高, 渲染宽, 渲染高)。
     var onCfmotoSizeUpdate: ((Int, Int, Int, Int) -> Void)?
@@ -113,6 +202,9 @@ final class NativeReceiver {
             self.stopOnQueue()
             self.sawMediaInSession = false
             self.mediaLossReported = false
+            if configuration.cfmotoProfile != nil || configuration.motorcycleProfile?.transport == .easyConn {
+                self.dashboardLocation.start()
+            }
             self.videoOutput.onLog = { [weak self] in self?.log($0) }
             self.videoOutput.onAirPlayReady = { [weak self] id in
                 DispatchQueue.main.async { [weak self] in self?.onAirPlayReady?(id) }
@@ -170,7 +262,8 @@ final class NativeReceiver {
                              onTouch: { [weak self] points in self?.touches(source: "pxc", points) },
                              onNightMode: { [weak self] night in self?.setNightMode(night) },
                              onTouchEdge: { [weak self] in self?.requestKeyFrame(reason: "车机触摸") },
-                             onSizeUpdate: { [weak self] dw, dh, rw, rh in self?.onCfmotoSizeUpdate?(dw, dh, rw, rh) })
+                             onSizeUpdate: { [weak self] dw, dh, rw, rh in self?.onCfmotoSizeUpdate?(dw, dh, rw, rh) },
+                             gpsProvider: { [weak self] in self?.dashboardLocation.fix() })
             }
             if let profile = configuration.motorcycleProfile {
                 let address = configuration.motorcycleAddress ?? ""
@@ -183,7 +276,8 @@ final class NativeReceiver {
                         model: "iPhone", systemVersion: ProcessInfo.processInfo.operatingSystemVersionString,
                         width: configuration.width, height: configuration.height, rotation: 1)
                     self.motorcyclePXC.start(localAddress: configuration.address, targetAddress: address, phone: phone,
-                        profile: profile.pxcProfile, onState: state, onLog: log, requestKeyframe: keyframe)
+                        profile: profile.pxcProfile, onState: state, onLog: log, requestKeyframe: keyframe,
+                        gpsProvider: { [weak self] in self?.dashboardLocation.fix() })
                 } else {
                     let target = address.isEmpty ? (PxcConnection.gateway(for: configuration.address) ?? profile.defaultAddress) : address
                     self.motorcycle.start(localAddress: configuration.address, targetAddress: target,
@@ -452,6 +546,7 @@ final class NativeReceiver {
         motorcyclePXC.stop()
         cfmoto5.stop()
         cfmoto62.stop()
+        dashboardLocation.stop()
         tailing.stop()
         carLink.stop()
         #if DEBUG
