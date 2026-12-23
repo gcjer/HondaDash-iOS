@@ -22,14 +22,24 @@ final class CarPlayMediaSession {
     private var cseq = 0
     private var videoPackets = 0
     private var videoBytes = 0
+    // Diagnostic milestones only. A TCP connection never implies Pair-Verify succeeded.
+    enum StartupMilestone: Int {
+        case controlTCP, record, screenSetup, videoTCP
+    }
+    var onStartupMilestone: ((StartupMilestone) -> Void)?
     var onLog: ((String) -> Void)?
     var onBrowserAudio: ((Int, AVAudioPCMBuffer, UInt64) -> Void)?
     var onVideo: ((Data, VideoCodec) -> Void)?
     var onChannelLost: ((String) -> Void)?
     private var stopping = false
-    init(queue: DispatchQueue, secret: SymmetricKey, peerAddress: String, audioEnabled: Bool, hevc: Bool) {
+    private let useUptimeClock: Bool
+    private let tracksOpeningPicture: Bool
+    init(queue: DispatchQueue, secret: SymmetricKey, peerAddress: String, audioEnabled: Bool, hevc: Bool,
+         tracksOpeningPicture: Bool = false, useUptimeClock: Bool = false) {
         self.queue = queue; self.secret = secret; self.peerAddress = peerAddress
         self.audioEnabled = audioEnabled; self.hevc = hevc
+        self.tracksOpeningPicture = tracksOpeningPicture
+        self.useUptimeClock = useUptimeClock
     }
     func setup(_ data: Data) throws -> Data {
         guard let values = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
@@ -70,13 +80,15 @@ final class CarPlayMediaSession {
                 }
                 guard eventListener != nil else { throw ProtocolError.malformed(CWL("初始 SETUP 前请求了屏幕流")) }
                 video?.stop(); video = nil; videoListener?.stop()
-                screen = ScreenStream(secret: secret, connectionID: connectionID.uint64Value)
+                screen = ScreenStream(secret: secret, connectionID: connectionID.uint64Value,
+                                      tracksOpeningPicture: tracksOpeningPicture)
                 videoPackets = 0
                 videoBytes = 0
                 let listener = try MediaTCPListener(queue: queue, peerAddress: peerAddress); videoListener = listener
                 listener.onConnection = { [weak self] connection in
                     guard let self, self.video == nil else { connection.stop(); return }
                     self.video = connection; self.onLog?(CWL("视频 TCP 通道已连接"))
+                    self.onStartupMilestone?(.videoTCP)
                     connection.onBytes = { [weak self] bytes in
                         guard let self, let screen = self.screen else { return }
                         self.videoBytes += bytes.count
@@ -102,13 +114,19 @@ final class CarPlayMediaSession {
                 }
                 replies.append(["type": 110, "dataPort": listener.port])
                 onLog?(CWL("视频监听器已在端口 {1} 就绪", [String(describing: listener.port)]))
+                onStartupMilestone?(.screenSetup)
             }
             response["streams"] = replies
         } else {
             guard eventListener == nil else { throw ProtocolError.malformed(CWL("重复的初始 SETUP")) }
             let timingPort = (values["timingPort"] as? NSNumber)?.intValue ?? 0
             guard (0...65535).contains(timingPort) else { throw ProtocolError.malformed(CWL("时钟同步端口")) }
-            timing = try MediaTiming(queue: queue, peerAddress: peerAddress, peerPort: UInt16(timingPort))
+            timing = try MediaTiming(queue: queue, peerAddress: peerAddress, peerPort: UInt16(timingPort),
+                                     useUptimeClock: useUptimeClock)
+            if useUptimeClock {
+                onLog?("本机 iOS 16 对时采用系统运行时间")
+                timing?.onClockMapped = { [weak self] in self?.onLog?("本机 iOS 16 已完成首次对时") }
+            }
             let listener = try MediaTCPListener(queue: queue, peerAddress: peerAddress); eventListener = listener
             listener.onConnection = { [weak self] connection in self?.acceptEvent(connection) }
             if let proposed = values["features"] as? [String] {
@@ -123,7 +141,8 @@ final class CarPlayMediaSession {
 
     private func recoverFirstVideoUnit(on connection: MediaTCPConnection, attempt: Int) {
         queue.asyncAfter(deadline: .now() + (attempt == 1 ? 2 : 3)) { [weak self, weak connection] in
-            guard let self, let connection, self.video === connection, self.videoPackets == 0 else { return }
+            guard let self, let connection, self.video === connection else { return }
+            guard self.videoPackets == 0 || (self.tracksOpeningPicture && self.screen?.hasOpeningPicture == false) else { return }
             let sent = self.requestKeyFrame()
             self.onLog?(CWL("等待首帧：视频 TCP 已读 {1} 字节，第 {2} 次关键帧请求{3}", [String(describing: self.videoBytes), String(describing: attempt), String(describing: sent ? CWL("已发送") : CWL("未发送"))]))
             if attempt < 2 { self.recoverFirstVideoUnit(on: connection, attempt: attempt + 1) }

@@ -224,7 +224,9 @@ final class NativeReceiver {
     private var discoveryService: NetService?
     var onLog: ((String) -> Void)?
     var onListening: ((UInt16) -> Void)?
-    var onControlConnected: (() -> Void)?
+    var onStartupMilestone: ((CarPlayMediaSession.StartupMilestone) -> Void)?
+    var onControlVerified: (() -> Void)?
+    var onProjectionVideoReady: (() -> Void)?
     var onVideo: ((Data, VideoCodec) -> Void)?
     var onAirPlayReady: ((UUID) -> Void)?
     var onVideoOutputState: ((String) -> Void)?
@@ -393,6 +395,14 @@ final class NativeReceiver {
             self.listen(configuration: configuration, identity: identity, port: configuration.port, onReady: listening)
         }
     }
+    private func reportStartupMilestone(_ milestone: CarPlayMediaSession.StartupMilestone) {
+        let run = generation
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.generation == run else { return }
+            self.onStartupMilestone?(milestone)
+        }
+    }
+
     private func listen(configuration: ReceiverConfiguration, identity: AccessoryIdentity, port: UInt16?, onReady: ((UInt16) -> Void)?) {
         let generation = self.generation
         do {
@@ -447,7 +457,9 @@ final class NativeReceiver {
                     switch update {
                     case .ready:
                         self.log(CWL("收到控制连接"))
-                        DispatchQueue.main.async { [weak self] in self?.onControlConnected?() }
+                        if configuration.usesLocalIOS16Compatibility, self.generation == generation {
+                            self.reportStartupMilestone(.controlTCP)
+                        }
                         self.receive(connection, id: id, state: state, configuration: configuration, identity: identity)
                     case .failed(let error):
                         self.log(CWL("CarPlay 控制连接失败：{1}", [String(describing: error.localizedDescription)]))
@@ -653,6 +665,11 @@ final class NativeReceiver {
                             state.cipher = ControlCipher(readKey: keys.read, writeKey: keys.write)
                             input = state.parser.takeBufferedData()
                             self.log(CWL("Pair-Verify 已通过，已启用加密控制"))
+                            let run = self.generation
+                            DispatchQueue.main.async { [weak self] in
+                                guard let self, self.generation == run else { return }
+                                self.onControlVerified?()
+                            }
                         }
                     }
                 }
@@ -673,8 +690,16 @@ final class NativeReceiver {
             }
             if state.media == nil {
                 let media = CarPlayMediaSession(queue: queue, secret: secret, peerAddress: state.peerAddress,
-                                                audioEnabled: configuration.audioEnabled, hevc: configuration.videoCodec == .h265)
+                                                audioEnabled: configuration.audioEnabled, hevc: configuration.videoCodec == .h265,
+                                                tracksOpeningPicture: configuration.usesLocalIOS16Compatibility,
+                                                useUptimeClock: configuration.usesLocalIOS16Compatibility)
                 self.sawMediaInSession = true
+                if configuration.usesLocalIOS16Compatibility {
+                    media.onStartupMilestone = { [weak self, weak media, weak state, run = generation] milestone in
+                        guard let self, let media, self.generation == run, state?.media === media else { return }
+                        self.reportStartupMilestone(milestone)
+                    }
+                }
                 media.onLog = { [weak self] in self?.log($0) }
                 media.onChannelLost = { [weak self, weak media] reason in
                     guard let self, let media else { return }
@@ -690,6 +715,8 @@ final class NativeReceiver {
                     }
                 }
                 if let nightMode { media.setNightMode(nightMode) }
+                var reportedProjectionVideo = false
+                let projectionVideoReady = onProjectionVideoReady
                 media.onVideo = { [weak self] data, codec in
                     guard let self else { return }
                     #if DEBUG
@@ -698,6 +725,10 @@ final class NativeReceiver {
                         work: ProcessInfo.processInfo.systemUptime - diagnosticArrival) }
                     #endif
                     let keyframe = Self.containsRandomAccess(data, codec: codec)
+                    if keyframe, !reportedProjectionVideo, let projectionVideoReady {
+                        reportedProjectionVideo = true
+                        DispatchQueue.main.async { projectionVideoReady() }
+                    }
                     if keyframe { self.keyframeArrived() }
                     self.videoOutput.append(data, codec: codec)
                     if configuration.zeehoAddress != nil {
@@ -750,6 +781,7 @@ final class NativeReceiver {
             return RTSPResponse(body: try state.media!.setup(request.body), contentType: "application/x-apple-binary-plist")
         case ("RECORD", _):
             guard state.media != nil else { throw ProtocolError.malformed(CWL("在 SETUP 前收到 RECORD")) }
+            if configuration.usesLocalIOS16Compatibility { reportStartupMilestone(.record) }
             log(CWL("已接受 CarPlay RECORD，正在等待视频"))
             return RTSPResponse()
         case ("POST", "/pair-setup"):
