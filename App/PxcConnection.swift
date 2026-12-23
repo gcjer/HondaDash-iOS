@@ -143,14 +143,25 @@ final class PxcConnection: @unchecked Sendable {
         let course = fix.course.isFinite && fix.course >= 0 ? fix.course : 0
         return try TailingProtocol.json([
             "status": true,
-            "lat": fix.latitude,
-            "lon": fix.longitude,
-            "lit": fix.longitude,
-            "lng": fix.longitude,
+            // 官方 CarbitLink/EasyConn 0x10430 回包字段（pp/m0.java）：
+            // longitude/latitude 为全称，另有 province/city/district/road/number/poiname 地址字段。
+            "longitude": fix.longitude,
+            "latitude": fix.latitude,
             "speed": speed,
             "altitude": altitude,
             "course": course,
-            "time": fix.timestampMilliseconds
+            "time": fix.timestampMilliseconds,
+            "province": "",
+            "city": "",
+            "district": "",
+            "road": "",
+            "number": "",
+            "poiname": "",
+            // 兼容其它反编译记录里出现的短字段名。
+            "lat": fix.latitude,
+            "lon": fix.longitude,
+            "lit": fix.longitude,
+            "lng": fix.longitude
         ])
     }
 

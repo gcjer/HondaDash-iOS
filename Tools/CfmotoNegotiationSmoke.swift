@@ -31,10 +31,14 @@ func cfmotoNegotiationSmoke() throws {
                         altitude: 8.0, course: 90.0, timestampMilliseconds: 1_700_000_000_000)
     let located = try TailingProtocol.object(try PxcConnection.gpsReply(fix))
     precondition(located["status"] as? Bool == true)
+    precondition((located["longitude"] as? Double) == 121.4737 && (located["latitude"] as? Double) == 31.2304)
     precondition((located["lat"] as? Double) == 31.2304 && (located["lon"] as? Double) == 121.4737)
     precondition((located["lit"] as? Double) == 121.4737 && (located["lng"] as? Double) == 121.4737)
     precondition((located["speed"] as? Double) == 12.5 && (located["altitude"] as? Double) == 8.0)
     precondition((located["course"] as? Double) == 90.0 && (located["time"] as? NSNumber)?.int64Value == 1_700_000_000_000)
+    for key in ["province", "city", "district", "road", "number", "poiname"] {
+        precondition((located[key] as? String) == "", "missing GPS address field \(key)")
+    }
     let invalidFix = PxcGpsFix(latitude: 200, longitude: 121, speed: 0, altitude: 0, course: 0, timestampMilliseconds: 0)
     let rejectedFix = try TailingProtocol.object(try PxcConnection.gpsReply(invalidFix))
     precondition(rejectedFix["status"] as? Bool == false)
