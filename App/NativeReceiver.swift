@@ -7,9 +7,13 @@ import CoreLocation
 /// 无权限或尚无定位时回包 {"status":false}。
 final class DashboardLocationProvider: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
+    private let geocoder = CLGeocoder()
     private let lock = NSLock()
     private var latest: PxcGpsFix?
     private var wantsUpdates = false
+    private var geocoding = false
+    private var lastGeocodeAttempt: Date?
+    private var lastGeocodedLocation: CLLocation?
 
     override init() {
         super.init()
@@ -46,6 +50,8 @@ final class DashboardLocationProvider: NSObject, CLLocationManagerDelegate {
             guard let self else { return }
             self.wantsUpdates = false
             self.manager.stopUpdatingLocation()
+            self.geocoder.cancelGeocode()
+            self.geocoding = false
         }
     }
 
@@ -76,15 +82,58 @@ final class DashboardLocationProvider: NSObject, CLLocationManagerDelegate {
     }
 
     private func record(_ location: CLLocation) {
+        let previous = fix()
+        var address = PxcGpsAddress()
+        if let previous, previous.latitude.isFinite, previous.longitude.isFinite {
+            let old = CLLocation(latitude: previous.latitude, longitude: previous.longitude)
+            if location.distance(from: old) < 500 { address = previous.address }
+        }
         let fix = PxcGpsFix(latitude: location.coordinate.latitude,
                             longitude: location.coordinate.longitude,
                             speed: location.speed >= 0 ? location.speed : 0,
                             altitude: location.verticalAccuracy >= 0 ? location.altitude : 0,
                             course: location.course >= 0 ? location.course : 0,
-                            timestampMilliseconds: Int64((location.timestamp.timeIntervalSince1970 * 1000).rounded()))
+                            timestampMilliseconds: Int64((location.timestamp.timeIntervalSince1970 * 1000).rounded()),
+                            address: address)
         lock.lock()
         latest = fix
         lock.unlock()
+        geocodeIfNeeded(location, hasAddress: !address.city.isEmpty || !address.province.isEmpty)
+    }
+
+    private func geocodeIfNeeded(_ location: CLLocation, hasAddress: Bool) {
+        guard !geocoding else { return }
+        let now = Date()
+        if let last = lastGeocodeAttempt, now.timeIntervalSince(last) < 30 { return }
+        if hasAddress, let lastLoc = lastGeocodedLocation, location.distance(from: lastLoc) < 500 { return }
+        geocoding = true
+        lastGeocodeAttempt = now
+        let target = location
+        geocoder.reverseGeocodeLocation(target) { [weak self] placemarks, _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.geocoding = false
+                guard self.wantsUpdates, let placemark = placemarks?.first else { return }
+                let address = PxcGpsAddress(
+                    province: placemark.administrativeArea ?? "",
+                    city: placemark.locality ?? placemark.subAdministrativeArea ?? placemark.administrativeArea ?? "",
+                    district: placemark.subLocality ?? "",
+                    road: placemark.thoroughfare ?? "",
+                    number: placemark.subThoroughfare ?? "",
+                    poiname: placemark.name ?? "")
+                self.lastGeocodedLocation = target
+                self.lock.lock()
+                if let current = self.latest,
+                   CLLocation(latitude: current.latitude, longitude: current.longitude).distance(from: target) < 1000 {
+                    self.latest = PxcGpsFix(latitude: current.latitude, longitude: current.longitude,
+                                            speed: current.speed, altitude: current.altitude,
+                                            course: current.course,
+                                            timestampMilliseconds: current.timestampMilliseconds,
+                                            address: address)
+                }
+                self.lock.unlock()
+            }
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}

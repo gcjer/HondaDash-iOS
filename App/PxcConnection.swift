@@ -1,5 +1,16 @@
 import Foundation
 
+/// 0x10430 回包里的地址字段。官方 App 在高德导航模式下用逆地理编码填充；
+/// 拿不到地址时保持空字符串，仪表仍可只靠经纬度显示位置。
+struct PxcGpsAddress: Equatable, Sendable {
+    var province = ""
+    var city = ""
+    var district = ""
+    var road = ""
+    var number = ""
+    var poiname = ""
+}
+
 /// 本机定位快照，供 PXC 0x10430（仪表查询位置）回包使用。
 struct PxcGpsFix: Equatable, Sendable {
     let latitude: Double
@@ -8,6 +19,18 @@ struct PxcGpsFix: Equatable, Sendable {
     let altitude: Double
     let course: Double
     let timestampMilliseconds: Int64
+    let address: PxcGpsAddress
+
+    init(latitude: Double, longitude: Double, speed: Double, altitude: Double, course: Double,
+         timestampMilliseconds: Int64, address: PxcGpsAddress = PxcGpsAddress()) {
+        self.latitude = latitude
+        self.longitude = longitude
+        self.speed = speed
+        self.altitude = altitude
+        self.course = course
+        self.timestampMilliseconds = timestampMilliseconds
+        self.address = address
+    }
 }
 
 /// 仪表（MotoPlay / EasyConn / PXC）会话。
@@ -151,12 +174,12 @@ final class PxcConnection: @unchecked Sendable {
             "altitude": altitude,
             "course": course,
             "time": fix.timestampMilliseconds,
-            "province": "",
-            "city": "",
-            "district": "",
-            "road": "",
-            "number": "",
-            "poiname": "",
+            "province": fix.address.province,
+            "city": fix.address.city,
+            "district": fix.address.district,
+            "road": fix.address.road,
+            "number": fix.address.number,
+            "poiname": fix.address.poiname,
             // 兼容其它反编译记录里出现的短字段名。
             "lat": fix.latitude,
             "lon": fix.longitude,
