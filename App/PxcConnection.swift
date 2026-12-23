@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// 0x10430 回包里的地址字段。官方 App 在高德导航模式下用逆地理编码填充；
 /// 拿不到地址时保持空字符串，仪表仍可只靠经纬度显示位置。
@@ -62,6 +65,10 @@ final class PxcConnection: @unchecked Sendable {
         static let checkSN: UInt32 = 0x103e0
         /// 仪表向手机查询当前定位（官方 EasyConn 的 ECP_C2P_QUERY_GPS）。
         static let queryGPS: UInt32 = 0x10430
+        /// 仪表通知手机查询天气（官方 EasyConn 的 ECP_C2P_QUERY_WEATHER）。
+        static let queryWeather: UInt32 = 0x10630
+        /// 手机通过 P2C 通道主动推送天气结果（官方 ECP_P2C_WEATHER_RESULT）。
+        static let weatherResult: UInt32 = 0x20340
         static let heartbeat: UInt32 = 0x70000000
         static let probe: UInt32 = 0x70000010
         static let probeAck: UInt32 = 0x70000011
@@ -90,6 +97,14 @@ final class PxcConnection: @unchecked Sendable {
     private let identityProvider: () throws -> TailingIdentity
     private let gpsProvider: (() -> PxcGpsFix?)?
     private let log: (String) -> Void
+    private let weatherLock = NSLock()
+    private var p2cSocket: TailingSocket?
+    private var weatherTask: URLSessionDataTask?
+    private var weatherData: Data?
+    private var weatherUpdatedAt: Date?
+    private var weatherCoordinate: (latitude: Double, longitude: Double)?
+    private var weatherInFlight = false
+    private var weatherLastAttempt: Date?
 
     private let condition = NSCondition()
     private var resources: [TailingSocket] = []
@@ -332,6 +347,9 @@ final class PxcConnection: @unchecked Sendable {
             try reply(socket, request.command, payload: Data())
         case Command.channelData:
             try reply(socket, request.command, payload: Data())
+            weatherLock.lock()
+            p2cSocket = socket
+            weatherLock.unlock()
         case Command.clientInfo:
             try clientInfo(socket, request)
         case Command.querySpeed:
@@ -353,6 +371,11 @@ final class PxcConnection: @unchecked Sendable {
             if statusChanged || DiagnosticLog.verbose {
                 log("\(dashboard) 仪表查询定位 → \(available ? "已回复本机位置" : "暂无可用定位（回 status:false）")")
             }
+        case Command.queryWeather:
+            // 仪表触发天气查询（0x10630）。官方 App 查到天气后走 P2C 0x20340 推送结果，
+            // 不是把天气塞进 0x10631；这里保留空确认并按需异步查询/推送。
+            try reply(socket, request.command, payload: Data())
+            handleWeatherQuery()
         case Command.heartbeat:
             try reply(socket, request.command, payload: Data())
         case 0x10040, 0x10740:
@@ -453,6 +476,211 @@ final class PxcConnection: @unchecked Sendable {
 
     private func reply(_ socket: TailingSocket, _ command: UInt32, payload: Data) throws {
         try socket.write(TailingProtocol.control(command &+ 1, payload: payload))
+    }
+
+    // MARK: - 天气（0x10630 触发，0x20340 P2C 推送）
+
+    private func handleWeatherQuery() {
+        weatherLock.lock()
+        let cached = weatherData
+        weatherLock.unlock()
+        if let cached { sendWeather(cached) }
+        guard let fix = gpsProvider?() else { return }
+        let now = Date()
+        weatherLock.lock()
+        let inFlight = weatherInFlight
+        let lastAttempt = weatherLastAttempt
+        let canAttempt = lastAttempt.map { now.timeIntervalSince($0) >= 20 } ?? true
+        let needsRefresh: Bool
+        if let updated = weatherUpdatedAt, let coord = weatherCoordinate {
+            let moved = abs(fix.latitude - coord.latitude) > 0.05 || abs(fix.longitude - coord.longitude) > 0.05
+            needsRefresh = now.timeIntervalSince(updated) > 600 || moved
+        } else {
+            needsRefresh = true
+        }
+        if needsRefresh && !inFlight && canAttempt {
+            weatherInFlight = true
+            weatherLastAttempt = now
+            weatherLock.unlock()
+            fetchWeather(fix)
+        } else {
+            weatherLock.unlock()
+        }
+    }
+
+    private func sendWeather(_ payload: Data) {
+        weatherLock.lock()
+        let socket = p2cSocket
+        weatherLock.unlock()
+        guard let socket else { return }
+        do {
+            try socket.write(TailingProtocol.control(Command.weatherResult, payload: payload))
+        } catch {
+            log("\(dashboard) 天气结果发送失败：\(error.localizedDescription)")
+        }
+    }
+
+    private func fetchWeather(_ fix: PxcGpsFix) {
+        var components = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
+        components.queryItems = [
+            URLQueryItem(name: "latitude", value: String(format: "%.4f", fix.latitude)),
+            URLQueryItem(name: "longitude", value: String(format: "%.4f", fix.longitude)),
+            URLQueryItem(name: "current", value: "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m"),
+            URLQueryItem(name: "daily", value: "weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_direction_10m_dominant"),
+            URLQueryItem(name: "timezone", value: "auto"),
+            URLQueryItem(name: "forecast_days", value: "3")
+        ]
+        guard let url = components.url else {
+            weatherLock.lock(); weatherInFlight = false; weatherLock.unlock()
+            return
+        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 8
+        let task = URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
+            guard let self else { return }
+            let payload: Data?
+            if let data,
+               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                payload = Self.weatherJSON(from: object, fix: fix)
+            } else {
+                payload = nil
+            }
+            self.weatherLock.lock()
+            self.weatherInFlight = false
+            self.weatherTask = nil
+            if let payload {
+                self.weatherData = payload
+                self.weatherUpdatedAt = Date()
+                self.weatherCoordinate = (fix.latitude, fix.longitude)
+            }
+            self.weatherLock.unlock()
+            if let payload {
+                if !self.isClosed {
+                    self.log("\(self.dashboard) 天气已更新，推送 0x20340")
+                    self.sendWeather(payload)
+                }
+            } else {
+                self.log("\(self.dashboard) 天气查询失败（\(error?.localizedDescription ?? "响应无效")），稍后重试")
+            }
+        }
+        weatherLock.lock()
+        weatherTask = task
+        weatherLock.unlock()
+        task.resume()
+    }
+
+    private static func number(_ value: Any?) -> Double? {
+        if let number = value as? NSNumber { return number.doubleValue }
+        if let double = value as? Double { return double }
+        return nil
+    }
+
+    private static func arrayValue(_ array: [Any]?, _ index: Int) -> Any? {
+        guard let array, array.indices.contains(index) else { return nil }
+        return array[index]
+    }
+
+    private static func weatherCondition(_ code: Int) -> (text: String, icon: Int) {
+        switch code {
+        case 0: return ("晴", 1)
+        case 1: return ("晴间多云", 2)
+        case 2: return ("多云", 2)
+        case 3: return ("阴", 3)
+        case 45, 48: return ("雾", 28)
+        case 51, 53, 55: return ("毛毛雨/细雨", 11)
+        case 56, 57, 66, 67: return ("冻雨", 18)
+        case 61: return ("小雨", 11)
+        case 63: return ("中雨", 12)
+        case 65: return ("大雨", 13)
+        case 71, 77: return ("小雪", 19)
+        case 73: return ("中雪", 21)
+        case 75: return ("大雪", 22)
+        case 80: return ("阵雨", 8)
+        case 81: return ("强阵雨", 8)
+        case 82: return ("暴雨", 14)
+        case 85, 86: return ("阵雪", 20)
+        case 95: return ("雷阵雨", 9)
+        case 96, 99: return ("雷阵雨并伴有冰雹", 10)
+        default: return ("未知", 33)
+        }
+    }
+
+    private static func windDirection(_ degrees: Double) -> String {
+        let names = ["北风", "东北风", "东风", "东南风", "南风", "西南风", "西风", "西北风"]
+        let normalized = (degrees.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
+        let index = Int(((normalized + 22.5) / 45).rounded(.down)) % 8
+        return names[index]
+    }
+
+    private static func windPower(_ kmh: Double) -> String {
+        let limits: [Double] = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118]
+        let level = limits.firstIndex { kmh < $0 } ?? 12
+        return "\(level)级"
+    }
+
+    private static func weatherJSON(from object: [String: Any], fix: PxcGpsFix) -> Data? {
+        guard let current = object["current"] as? [String: Any] else { return nil }
+        let temperature = number(current["temperature_2m"]) ?? 0
+        let humidity = number(current["relative_humidity_2m"]) ?? 0
+        let code = Int(number(current["weather_code"]) ?? -1)
+        let windSpeed = number(current["wind_speed_10m"]) ?? 0
+        let windDegrees = number(current["wind_direction_10m"]) ?? 0
+        let condition = weatherCondition(code)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone.current
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        var days: [[String: Any]] = []
+        if let daily = object["daily"] as? [String: Any],
+           let times = daily["time"] as? [String],
+           let codes = daily["weather_code"] as? [Any],
+           let highs = daily["temperature_2m_max"] as? [Any],
+           let lows = daily["temperature_2m_min"] as? [Any] {
+            let dateFormatter = DateFormatter()
+            dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+            dateFormatter.timeZone = TimeZone.current
+            dateFormatter.dateFormat = "yyyy-MM-dd"
+            let calendar = Calendar(identifier: .gregorian)
+            for index in 0..<min(times.count, 3) {
+                let dayCode = Int(number(arrayValue(codes, index)) ?? -1)
+                let dayCondition = weatherCondition(dayCode)
+                let high = number(arrayValue(highs, index)) ?? 0
+                let low = number(arrayValue(lows, index)) ?? 0
+                var week = "1"
+                if let date = dateFormatter.date(from: times[index]) {
+                    let weekday = calendar.component(.weekday, from: date)
+                    week = String(((weekday + 5) % 7) + 1)
+                }
+                let maxWind = number(arrayValue(daily["wind_speed_10m_max"] as? [Any], index)) ?? windSpeed
+                let dominant = number(arrayValue(daily["wind_direction_10m_dominant"] as? [Any], index)) ?? windDegrees
+                days.append([
+                    "temperatureDay": String(format: "%.0f", high),
+                    "temperatureNight": String(format: "%.0f", low),
+                    "windDirection": windDirection(dominant),
+                    "windPower": windPower(maxWind),
+                    "date": times[index],
+                    "week": week,
+                    "weatherDay": dayCondition.text,
+                    "weatherDayIcon": dayCondition.icon,
+                    "weatherNight": dayCondition.text,
+                    "weatherNightIcon": dayCondition.icon
+                ])
+            }
+        }
+        let payload: [String: Any] = [
+            "city": fix.address.city,
+            "province": fix.address.province,
+            "temperature": String(format: "%.0f", temperature),
+            "weather": condition.text,
+            "adCode": "",
+            "humidity": String(format: "%.0f", humidity),
+            "reportTime": formatter.string(from: Date()),
+            "windDirection": windDirection(windDegrees),
+            "windPower": windPower(windSpeed),
+            "weatherIcon": condition.icon,
+            "dateDetail": days
+        ]
+        return try? TailingProtocol.json(payload)
     }
 
     // MARK: - 媒体面
@@ -647,6 +875,11 @@ final class PxcConnection: @unchecked Sendable {
         resources.removeAll()
         condition.broadcast()
         condition.unlock()
+        weatherLock.lock()
+        weatherTask?.cancel()
+        weatherTask = nil
+        p2cSocket = nil
+        weatherLock.unlock()
         sockets.forEach { $0.close() }
     }
 }
